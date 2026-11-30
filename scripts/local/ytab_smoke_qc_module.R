@@ -82,7 +82,8 @@ testServer(function(input,output,session)qc<-qc_table_server(input,output,sessio
     # Bars: the reference libraries join the plot as bars of their own, filled by project rather than by QC flag.
     own<-nrow(qc$table());stopifnot(nrow(s0)==1L,s0$libraries>0L,is.finite(s0$median),
               nrow(b$plot$data)==own+s0$libraries,s0$.project%in%levels(b$plot$data$.fill),
-              grepl("Gale_2020",ytab_reference_caption(s0,project$species),fixed=TRUE))
+              # The caption names a dataset the way the app does, by its display name, not by its folder.
+              grepl(s0$.project,ytab_reference_caption(s0,project$species),fixed=TRUE))
     # Library names repeat between projects, so each bar is keyed by project as well as by name.
     stopifnot(!anyDuplicated(as.character(b$plot$data$.key)))
     # Panels and lines are the other two ways of drawing the same reference.
@@ -102,7 +103,12 @@ testServer(function(input,output,session)qc<-qc_table_server(input,output,sessio
     stopifnot(nrow(qc$built$insertions()$reference$summary)==1L)
     session$setInputs(qcp_insertions_plot="dist_histogram")
     hist<-qc$built$insertions()$data
-    stopifnot(any(grepl("^Gale_2020 \u00b7 ",unique(hist$.library))),any(!grepl("^Gale_2020 \u00b7 ",unique(hist$.library))))
+    # Reference libraries carry their dataset's name; the open dataset's own libraries do not. The name is
+    # the display one, so it is taken from the summary rather than written out as a folder id.
+    refname<-qc$built$insertions()$reference$summary$.project[[1L]]
+    prefix<-paste0(refname," \u00b7 ")
+    libs<-as.character(unique(hist$.library))   # .library is a factor; startsWith needs character
+      stopifnot(any(startsWith(libs,prefix)),any(!startsWith(libs,prefix)))
     session$setInputs(qcp_saturation_bias_plot="metric:depth_ratio")
     stopifnot(nrow(qc$built$saturation_bias()$reference$summary)==1L)
     # Library Agreement compares projects through its own correlation run, so it is left out.
