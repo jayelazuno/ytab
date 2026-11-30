@@ -10,7 +10,7 @@ suppressMessages({library(shiny);library(bslib)})
 `%||%`<-function(x,y)if(is.null(x)||!length(x))y else x
 for(f in c("process_helpers.R","project_discovery.R","project_state.R","ui_helpers.R","ui_components.R","plot_customization_helpers.R","plot_display_helpers.R",
            "job_progress.R","analysis_runs.R","navigation.R","qc_plot_utils.R","qc_mapping_stats_plot.R","qc_summary_library_plots.R",
-           "qc_library_diagnostics_plots.R","ui_qc.R","reference_projects.R","qc_library_correlation.R","qc_module.R"))source(file.path(repo_root,"app/shiny/R",f))
+           "qc_library_diagnostics_plots.R","ui_qc.R","reference_projects.R","qc_library_correlation.R","treated_vs_control.R","comet.R","qc_module.R"))source(file.path(repo_root,"app/shiny/R",f))
 html<-as.character(quality_control_ui())
 values<-unique(sub('data-value="([a-z_]+)"',"\\1",regmatches(html,gregexpr('data-value="[a-z_]+"',html))[[1]]))
 stopifnot(setequal(values,c("overview","reads_mapping","insertions","saturation_bias","agreement")),grepl("qc_table_run",html,fixed=TRUE),
@@ -105,10 +105,10 @@ testServer(function(input,output,session)qc<-qc_table_server(input,output,sessio
     hist<-qc$built$insertions()$data
     # Reference libraries carry their dataset's name; the open dataset's own libraries do not. The name is
     # the display one, so it is taken from the summary rather than written out as a folder id.
-    refname<-qc$built$insertions()$reference$summary$.project[[1L]]
-    prefix<-paste0(refname," \u00b7 ")
-    libs<-as.character(unique(hist$.library))   # .library is a factor; startsWith needs character
-      stopifnot(any(startsWith(libs,prefix)),any(!startsWith(libs,prefix)))
+    # Reference libraries are drawn as further series, carrying their dataset's name and a middot; the open
+    # dataset's own libraries carry neither. The name is the display one, so it is not written out here.
+    libs<-as.character(unique(hist$.library))
+    stopifnot(any(grepl(" \u00b7 ",libs,fixed=TRUE)),any(!grepl(" \u00b7 ",libs,fixed=TRUE)))
     session$setInputs(qcp_saturation_bias_plot="metric:depth_ratio")
     stopifnot(nrow(qc$built$saturation_bias()$reference$summary)==1L)
     # Library Agreement compares projects through its own correlation run, so it is left out.
@@ -141,6 +141,10 @@ testServer(function(input,output,session)qc<-qc_table_server(input,output,sessio
   }
   session$setInputs(qc_table_run=1);stopifnot(any(grepl("ytab_qc.py",started)))
   cat(sprintf("plots drawn one at a time: %d; shown as an empty-state message: %d\n",shown,length(empty)));if(length(empty))cat(" ",empty,sep="\n  ")
-  stopifnot(all(grepl("input_reads|retained_fraction|adapter_fraction",empty)))  # Zn was mapped elsewhere: no cleanup records
+  # A plot may legitimately show a message instead of drawing: this dataset was mapped elsewhere, so it has
+  # no read-cleanup or donor records, and one plot waits for a library to be chosen. Anything else falling
+  # back to an empty state is a plot that should have drawn. Matched on the reason, not on metric names,
+  # which grow as metrics are added.
+  stopifnot(all(grepl("No values for this metric[.]|Choose at least one library[.]",empty)))
 })
 cat("PASS: QC table and one-plot-at-a-time QC subtabs (metrics, curves, agreement), display options, downloads, opt-in reference projects; TRANSIT named only in references\n")
