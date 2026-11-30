@@ -47,7 +47,7 @@ Running the command yourself, hand it whatever folder you like and it appears as
 
 ```bash
 docker run --rm -p 3838:3838 -v "$PWD:/opt/ytab" -v /path/to/your/fastqs:/data:ro \
-  ghcr.io/jayelazuno/ytab-app:v0.1
+  ghcr.io/jayelazuno/ytab-app:v0.3
 ```
 
 (This is a Docker matter: a container only sees folders handed to it, which is why the app has to be told where
@@ -58,7 +58,7 @@ If you would rather type the commands yourself:
 ```bash
 git clone --depth 1 https://github.com/jayelazuno/ytab.git
 cd ytab
-docker run --rm -p 3838:3838 -v "$PWD:/opt/ytab" ghcr.io/jayelazuno/ytab-app:v0.1
+docker run --rm -p 3838:3838 -v "$PWD:/opt/ytab" ghcr.io/jayelazuno/ytab-app:v0.3
 ```
 
 Then open <http://localhost:3838>. Stop it with Ctrl-C.
@@ -114,7 +114,7 @@ the clone. To try the FASTQ workflow on your own reads, mount their folder as we
 
 ```bash
 docker run --rm -p 3838:3838 -v "$PWD:/opt/ytab" -v /path/to/your/fastqs:/data:ro \
-  ghcr.io/jayelazuno/ytab-app:v0.1
+  ghcr.io/jayelazuno/ytab-app:v0.3
 ```
 
 **The page does not load** — give it a minute on the first run, then check the terminal for errors.

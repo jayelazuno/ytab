@@ -5,7 +5,7 @@
 # runs, so testers see their own clone (including the demo projects under output/) and pick up code fixes with
 # `git pull` instead of a rebuild. Copying the code in as well would only shadow the mount and add ~800 MB.
 #
-#   docker run --rm -p 3838:3838 -v "$PWD:/opt/ytab" ghcr.io/jayelazuno/ytab-app:v0.1
+#   docker run --rm -p 3838:3838 -v "$PWD:/opt/ytab" ghcr.io/jayelazuno/ytab-app:v0.3
 #
 # Built for linux/amd64: several Bioconductor and bioconda packages this environment needs have no linux-aarch64
 # build, so Apple Silicon runs it under emulation (slower to start, fine for the interface).

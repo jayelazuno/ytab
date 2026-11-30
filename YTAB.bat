@@ -5,7 +5,7 @@ REM
 REM macOS and Linux: use YTAB.command instead.
 
 setlocal
-set IMAGE=ghcr.io/jayelazuno/ytab-app:v0.1
+set IMAGE=ghcr.io/jayelazuno/ytab-app:v0.3
 cd /d "%~dp0"
 set REPO=%CD%
 

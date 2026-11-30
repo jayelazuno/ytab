@@ -8,7 +8,7 @@
 # Windows: use YTAB.bat instead.
 
 set -u
-IMAGE="ghcr.io/jayelazuno/ytab-app:v0.1"
+IMAGE="ghcr.io/jayelazuno/ytab-app:v0.3"
 cd "$(dirname "$0")" || exit 1
 REPO="$(pwd -P)"
 

@@ -1,6 +1,6 @@
 # Release notes
 
-## v2 (2026-11-25)
+## v0.3 (2026-11-25)
 
 **Saving a plot gives you the plot on screen.** Downloads capture the figure in the browser instead of
 redrawing it on the server, so what is saved is what is being looked at. PNG comes out at about 300 dpi, and

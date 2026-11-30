@@ -26,7 +26,7 @@ time, starts the app and opens the browser. Or type it yourself:
 ```bash
 git clone --depth 1 https://github.com/jayelazuno/ytab.git
 cd ytab
-docker run --rm -p 3838:3838 -v "$PWD:/opt/ytab" ghcr.io/jayelazuno/ytab-app:v0.1
+docker run --rm -p 3838:3838 -v "$PWD:/opt/ytab" ghcr.io/jayelazuno/ytab-app:v0.3
 ```
 
 Then open <http://localhost:3838>. The clone carries one worked dataset, Gale et al. (2020), with a sample of its
