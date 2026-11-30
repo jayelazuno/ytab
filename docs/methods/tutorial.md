@@ -137,8 +137,8 @@ The same figures come from the command line:
     ytab figure essentiality RUN_DIR PROJECT_CONFIG --chromosome "Chr B" --output track.svg
     ytab figure treated-vs-control --list
 
-This needs the `chromote` package and a Chrome or Chromium installation, which it drives without opening a
-window.
+Inside the container this works as it stands. On a local install it drives a Chrome or Chromium already on
+the machine, without opening a window.
 
 ## Where to go next
 

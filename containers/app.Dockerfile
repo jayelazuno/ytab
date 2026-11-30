@@ -24,14 +24,25 @@ RUN apt-get update \
       libssl-dev \
       libxml2-dev \
       procps \
+        chromium \
     && rm -rf /var/lib/apt/lists/*
 
 USER $MAMBA_USER
 
 # Only the environment file is copied, so editing YTAB code never invalidates this layer.
 COPY --chown=$MAMBA_USER:$MAMBA_USER environment.local.yml /tmp/ytab-environment.local.yml
+# r-base depends on the conda-forge compiler toolchain, because R can build packages from source. A container
+# never does that, so the toolchain is deleted once the environment exists: it cannot be left out of the
+# specification without breaking r-base's dependencies. About 1 GB of gcc, headers, sysroot, static libraries
+# and R help files that nothing here reads.
 RUN micromamba create -y -f /tmp/ytab-environment.local.yml \
-    && micromamba clean --all --yes
+    && micromamba clean --all --yes \
+    && ENV_DIR="$MAMBA_ROOT_PREFIX/envs/ytab-local" \
+    && rm -rf "$ENV_DIR/x86_64-conda-linux-gnu" "$ENV_DIR/libexec" "$ENV_DIR/include" \
+    && { find "$ENV_DIR" -name "*.a" -type f -delete || true; } \
+    && { find "$ENV_DIR/lib/R" -type d \( -name html -o -name doc -o -name help \) -prune -exec rm -rf {} + || true; } \
+    && { find "$ENV_DIR" -name __pycache__ -type d -prune -exec rm -rf {} + || true; } \
+    && rm -rf "$MAMBA_ROOT_PREFIX/pkgs"
 
 COPY --chown=$MAMBA_USER:$MAMBA_USER containers/app-entrypoint.sh /usr/local/bin/ytab-app
 RUN chmod +x /usr/local/bin/ytab-app
@@ -39,6 +50,10 @@ RUN chmod +x /usr/local/bin/ytab-app
 WORKDIR /opt/ytab
 ENV YTAB_DOCKER=1
 ENV PYTHONUNBUFFERED=1
+# `ytab figure` renders a plotly figure by driving a headless browser; chromote reads this to find one.
+# Chromium's defaults work in this image, so no sandbox flags are set: if a stricter host ever needs them,
+# chromote::set_chrome_args() is the way, not an environment variable, which chromote does not read.
+ENV CHROMOTE_CHROME=/usr/bin/chromium
 EXPOSE 3838
 
 ENTRYPOINT ["/usr/local/bin/ytab-app"]

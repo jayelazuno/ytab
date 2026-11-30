@@ -102,7 +102,7 @@ P/config/project.yaml --profile core|classifier|fitness|all` runs the standard p
 | command | what it does |
 |---|---|
 | `essentiality` | Essentiality for a project in one step: window HMM (label-free), current RF scores and the hybrid when labels are given |
-| `figure` | A PNG or SVG of any analysis run's plot, as the app draws it (needs chromote and Chrome); `figure TAB --list` names a tab's plots |
+| `figure` | A PNG or SVG of any analysis run's plot, as the app draws it; `figure TAB --list` names a tab's plots |
 | `hybrid-inputs` | Hybrid essentiality gene features from parents normalized with any method (default BGC; reuses earlier results) |
 | `classifier` | Existing essentiality classifier |
 | `cross-species` | Essentiality across species: HMM calls of one-to-one orthologs (S. cerevisiae hub) in two or more projects |
@@ -1007,7 +1007,7 @@ options:
 
 ### figure
 
-A PNG or SVG of any analysis run's plot, as the app draws it (needs chromote and Chrome); `figure TAB --list` names a tab's plots. Stage: Essentiality.
+A PNG or SVG of any analysis run's plot, as the app draws it; `figure TAB --list` names a tab's plots. Stage: Essentiality.
 
 ```text
 Error: Unknown tab '--help'. One of: essentiality, treated-vs-control, multi-condition, genetic-interactions, normalization, cross-species

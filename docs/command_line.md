@@ -282,8 +282,9 @@ vector, PNG is rasterised at `--scale` (3 by default, roughly 300 dpi for a 12-i
 `--view hmm|hybrid|compare` chooses the model and `--chromosome` is repeatable — none for the genome overview,
 one for the detailed track, several to compare them.
 
-This needs the `chromote` R package and a Chrome or Chromium installation. Without them the command says so
-and writes nothing.
+The container carries everything this needs. A local install gets the `chromote` R package from the
+environment, but a Chrome or Chromium has to be on the machine; without one the command says so and writes
+nothing.
 
 ## Essentiality across species
 

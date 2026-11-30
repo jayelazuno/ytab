@@ -9,7 +9,8 @@ screen, for the comparison, pair or model currently selected.
 
 **Figures from the command line.** `ytab figure TAB RUN_DIR PROJECT_CONFIG` writes the app's own figure for
 essentiality, treated vs control, multi-condition, genetic interactions, normalization or cross-species.
-`ytab figure TAB --list` names a tab's plots. Needs `chromote` and a Chrome or Chromium.
+`ytab figure TAB --list` names a tab's plots. The container carries everything it needs; a local install
+gets `chromote` from the environment and needs a Chrome or Chromium on the machine.
 
 **Essentiality reports one model at a time.** A *View* chooser — HMM, Hybrid, Compare models — decides what
 the cards count, what the plots draw and which columns the gene table carries. Results open on the HMM, which

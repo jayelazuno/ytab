@@ -55,7 +55,7 @@ MODULES = {m.name: m for m in (
     # Renders the app's own plotly figure through a headless browser, so a figure for a paper is the figure the
     # app shows rather than a second drawing of it. Takes the tab, then the run directory, then the config.
     Module("figure", "ytab_figure.R",
-           "A PNG or SVG of any analysis run's plot, as the app draws it (needs chromote and Chrome); `figure TAB --list` names a tab's plots",
+           "A PNG or SVG of any analysis run's plot, as the app draws it; `figure TAB --list` names a tab's plots",
            project_option=None, force_option=None, workflow=False, interpreter="Rscript"),
     Module("window-hmm", "ytab_window_hmm.py", "Label-free window HMM essentiality for any yeast (haploid reference FASTA + GFF + hit files)", project_option=None, force_option=None),
     Module("resource-bundle", "ytab_resource_bundle.py", "Bundle reprocessed projects (results, no FASTQ/BAM) with a checksum manifest, to open them in the app elsewhere", project_option=None, force_option=None),

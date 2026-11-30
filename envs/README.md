@@ -29,9 +29,13 @@ conda create --name ytab-local --file envs/ytab-local.osx-64.lock
 conda solves for another platform without being on it, so the other locks were made from this machine:
 
 ```sh
-conda create --dry-run --json --subdir linux-64 -n probe \
+CONDA_OVERRIDE_GLIBC=2.17 conda create --dry-run --json --subdir linux-64 -n probe \
   -c conda-forge -c bioconda --override-channels --file specs.txt
 ```
+
+`CONDA_OVERRIDE_GLIBC` is needed when solving for Linux from a Mac: some packages require a `__glibc`
+virtual package that only exists on the target, and without it the solve fails with *nothing provides
+__glibc*. 2.17 is the oldest glibc conda-forge builds against, so it is the safe floor.
 
 where `specs.txt` is the `dependencies:` of `environment.local.yml`, one per line. The JSON's `FETCH`
 entries carry each package's URL and md5; `LINK` entries without a `FETCH` are noarch packages already in
