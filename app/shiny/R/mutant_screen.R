@@ -11,13 +11,13 @@ mutant_screen_controls <- function(){
       numericInput("ms_identity","Minimum identity (%)",90,min=50,max=100),
       numericInput("ms_mapq","Minimum MAPQ when available",20,min=0,max=60),
       numericInput("ms_quality","End-trimming Phred threshold (ABI / FASTQ)",20,min=0,max=60),
-      numericInput("ms_overlap","Minimum long Hermes overlap (bases)",12,min=8,max=200),
-      numericInput("ms_junction_overlap","Hermes overlap for junction-review flag (bp)",20,min=12,max=200),
+      numericInput("ms_overlap","Minimum long transposon overlap (bases)",12,min=8,max=200),
+      numericInput("ms_junction_overlap","Transposon overlap for junction-review flag (bp)",20,min=12,max=200),
       numericInput("ms_gene_window","Multiple-CDS resolution window (bp)",100,min=50,max=500),
       numericInput("ms_gene_min_bases","Minimum proximal aligned bases",50,min=20,max=500),
-      selectInput("ms_junction_end","Junction end if Hermes is undetected",c("Read start (HR2 protocol)"="start","Read end (reverse-complemented read)"="end","Require Hermes orientation evidence"="require")),
-      numericInput("ms_error","Allowed Hermes mismatch fraction",.15,min=0,max=.3,step=.01),
-      textInput("ms_hermes","Complete Hermes / construct FASTA (blank uses bundled reference)","")),
+      selectInput("ms_junction_end","Junction end if the transposon is undetected",c("Read start (HR2 protocol)"="start","Read end (reverse-complemented read)"="end","Require Hermes orientation evidence"="require")),
+      numericInput("ms_error","Allowed transposon mismatch fraction",.15,min=0,max=.3,step=.01),
+      textInput("ms_hermes","Complete transposon FASTA (blank uses the bundled Hermes reference)","")),
     actionButton("ms_run","Identify mutants",class="btn-primary"),actionButton("ms_cancel","Cancel"),uiOutput("ms_status"),
     tags$details(class="ytab-more-options",tags$summary("Current saved identification"),uiOutput("ms_saved_control")),
     tags$details(class="ytab-more-options",tags$summary("Downloads"),downloadButton("ms_download_table","Identification CSV"),
@@ -25,9 +25,9 @@ mutant_screen_controls <- function(){
 }
 
 mutant_screen_ui <- function(){
-  tagList(panel_card("Hermes insertion-site identification by nested arbitrary PCR",
-    p("Two rounds of nested arbitrary PCR recover genomic DNA adjacent to a Hermes insertion, followed by Sanger sequencing with HR-2."),
-    tags$ol(tags$li("PCR1: genomic DNA or cell lysate is amplified with Hermes-specific HR-1 and degenerate ARB6. Low-stringency priming establishes a genomic flank."),
+  tagList(panel_card("Insertion-site identification by nested arbitrary PCR",
+    p("Two rounds of nested arbitrary PCR recover genomic DNA adjacent to a transposon insertion, followed by Sanger sequencing with HR-2."),
+    tags$ol(tags$li("PCR1: genomic DNA or cell lysate is amplified with Hermes-specific HR-1 and degenerate ARB6. The arbitrary primer is universal, so another element is identified by pairing it with that element's own primer and giving its FASTA above. Low-stringency priming establishes a genomic flank."),
       tags$li("PCR2: HR-2 and ARB2 enrich the junction-containing product from PCR1 using OneTaq conditions."),
       tags$li("Assess PCR2 products on an agarose gel, purify suitable products, and sequence with HR-2.")),
     tags$figure(tags$img(src="ytab-mutant-method/gel_image.png",alt="Supplied PCR product gel: 100 bp ladder, M1–M9 and NC",style="max-width:100%;max-height:60vh;width:auto;height:auto;"),
@@ -101,7 +101,9 @@ ms_identification_table <- function(reads,repo_root,project){
       `Gene name`=paste(display[["Gene name"]],collapse="; "),
       Chromosome=qc_plot_chromosome_display(r$chromosome%||%"",project),
       `Aligned bases after QC (bp)`=r$aligned_bases%||%NA_real_,
-      `Hermes overlap (bp)`=r$hermes_overlap_before_qc_bases%||%NA_real_,
+      # Named for the concept, not one element: any transposon can be identified, since the arbitrary PCR
+      # primer is universal. The stored field keeps its original name so earlier runs still load.
+      `Transposon overlap (bp)`=r$hermes_overlap_before_qc_bases%||%NA_real_,
       `Identity (%)`=if(is.null(r$identity))NA_real_ else round(100*r$identity,2))
     if(!length(r$candidates)){
       row[["Gene name"]]<-if(identical(r$gene_assignment$rule,"no_cds_overlap"))"Intergenic" else
@@ -118,7 +120,7 @@ ms_identification_table <- function(reads,repo_root,project){
     row
   })
   x<-ms_rows(rows)
-  for(col in intersect(c("Aligned bases after QC (bp)","Hermes overlap (bp)","Identity (%)"),names(x))){
+  for(col in intersect(c("Aligned bases after QC (bp)","Transposon overlap (bp)","Identity (%)"),names(x))){
     values<-x[[col]];values[values%in%c("NA","")]<-NA_character_
     x[[col]]<-as.numeric(values)
   }
@@ -237,7 +239,7 @@ mutant_screen_server <- function(input,output,session,repo_root,active,active_pr
       }
       job$project<-active_project_path();job$output<-out;job$work<-work
       job$process<-processx::process$new(runner,args,wd=repo_root,stdout=file.path(work,"stdout.log"),stderr=file.path(work,"stderr.log"),cleanup=TRUE,cleanup_tree=TRUE)
-      status("Clipping Hermes sequence and aligning genomic flanks…");tick(tick()+1L)
+      status("Clipping the transposon sequence and aligning genomic flanks…");tick(tick()+1L)
     },error=function(e){status(paste("Identification could not start:",conditionMessage(e)));showNotification(conditionMessage(e),type="error")})
   })
   observeEvent(input$ms_cancel,{stop_worker();status("Identification cancelled; previous results retained.")})
@@ -259,7 +261,7 @@ mutant_screen_server <- function(input,output,session,repo_root,active,active_pr
     r<-lapply(r,function(x){
       if(identical(x$status,"Genomic flank mapped; junction unconfirmed")&&
          (x$hermes_overlap_bases%||%0)>=threshold){
-        x$status<-if(!is.null(x$junction_adjacent_base))"Hermes junction supported"else"Hermes overlap supported; exact junction position unresolved"
+        x$status<-if(!is.null(x$junction_adjacent_base))"Transposon junction supported"else"Transposon overlap supported; exact junction position unresolved"
         x$junction_review_reason<-gsub("leaves the junction unconfirmed","prevents an exact junction-position call",x$junction_review_reason%||%"")
         x$candidates<-lapply(x$candidates,function(g){g$context<-gsub("junction unconfirmed","exact junction position unresolved",g$context%||%"");g})
       };x
@@ -273,8 +275,8 @@ mutant_screen_server <- function(input,output,session,repo_root,active,active_pr
     tagList(if(grepl("No alignment|Ambiguous mapping|Insufficient genomic",r$status))p(class="text-warning",r$status),
       p(paste0("Chromosome: ",qc_plot_chromosome_display(r$chromosome%||%"Not mapped",display_reference()),
       "; identity: ",if(is.null(r$identity))"Unavailable"else paste0(round(100*r$identity,2),"%"),
-      "; MAPQ: ",r$mapq%||%"Unavailable","; Hermes overlap before QC/clipping: ",r$hermes_overlap_before_qc_bases%||%"Not stored"," bp",
-      "; Hermes overlap after QC: ",r$hermes_overlap_bases%||%"Not stored"," bp",
+      "; MAPQ: ",r$mapq%||%"Unavailable","; Transposon overlap before QC/clipping: ",r$hermes_overlap_before_qc_bases%||%"Not stored"," bp",
+      "; Transposon overlap after QC: ",r$hermes_overlap_bases%||%"Not stored"," bp",
       "; trimmed bases: ",r$clipped_bases,"; genomic read length: ",r$clean_length," bp.")),
       p(if(isTRUE(r$quality_available))"Per-base quality scores were available."else"No per-base quality scores in this file; review the Sanger trace for mixed or low-quality sequence."),
       p(class=if(identical(r$sequence_export_agrees,FALSE))"text-warning"else"help-block",r$input_merge%||%"Single input in this older run."),

@@ -167,14 +167,14 @@ def adapters_from_reference(path,window=200):
     with Path(path).open() as f:records=list(SeqIO.parse(f,"fasta"))
     if len(records)!=1 or len(records[0])<window:raise ValueError("Construct FASTA needs one complete element with both terminal ends")
     seq=str(records[0].seq).upper()
-    return {"hermes_front_right":seq[-window:],"hermes_front_left":str(Seq(seq[:window]).reverse_complement())}
+    return {"transposon_front_right":seq[-window:],"transposon_front_left":str(Seq(seq[:window]).reverse_complement())}
 
-def clip_reads(reads,hermes,output,commands,overlap=12,error_rate=.15,window=200):
+def clip_reads(reads,transposon,output,commands,overlap=12,error_rate=.15,window=200):
     raw=output/"end_trimmed.fasta";clean=output/"genomic_flanks.fasta"
     with raw.open("w") as f:
         for r in reads:
             if r["sequence"]:f.write(f">{r['read_id']}\n{r['sequence']}\n")
-    adapters=adapters_from_reference(hermes,window)
+    adapters=adapters_from_reference(transposon,window)
     if not any(r["sequence"] for r in reads):
         clean.write_text("")
         for r in reads:r.update(clean_sequence="",clipped_bases=0,clipping=[])
@@ -202,14 +202,14 @@ def clip_reads(reads,hermes,output,commands,overlap=12,error_rate=.15,window=200
 
 def junction_position(aln,evidence,min_overlap=20):
     sides={"left" if "front" in e["adapter"] else "right" for e in evidence
-           if e["adapter"].startswith("hermes_") and e["end"]-e["start"]>=min_overlap}
+           if e["adapter"].startswith(("transposon_","hermes_")) and e["end"]-e["start"]>=min_overlap}
     if len(sides)!=1:return None
     ref_left=(next(iter(sides))=="left")!=aln.is_reverse
     if aln.cigartuples[0 if ref_left else -1][0] not in {0,7,8}:return None
     return aln.reference_start+1 if ref_left else aln.reference_end
 
 def junction_review(aln,evidence,min_overlap=20):
-    detected=[e for e in evidence if e["adapter"].startswith("hermes_")]
+    detected=[e for e in evidence if e["adapter"].startswith(("transposon_","hermes_"))]
     overlap=max((e["end"]-e["start"] for e in detected),default=0)
     if not detected:return overlap,"Hermes end not detected; a noisy read start or construct difference is possible."
     if overlap<min_overlap:return overlap,f"Hermes overlap {overlap} bp (<{min_overlap} bp); genomic alignment retained for review."
@@ -221,7 +221,7 @@ def junction_review(aln,evidence,min_overlap=20):
 def junction_status(position,evidence,min_overlap=20):
     """Separate supported Hermes sequence from resolution of its exact boundary."""
     if position is not None:return "Hermes junction supported"
-    if any(e["adapter"].startswith("hermes_") and e["end"]-e["start"]>=min_overlap for e in evidence):
+    if any(e["adapter"].startswith(("transposon_","hermes_")) and e["end"]-e["start"]>=min_overlap for e in evidence):
         return "Hermes overlap supported; exact junction position unresolved"
     return "Genomic flank mapped; junction unconfirmed"
 
@@ -301,7 +301,7 @@ def annotated_candidates(genes,chrom,start,end,position,include_neighbors=True):
 
 def junction_proximal_candidates(aln,genes,evidence,position,window=100,min_bases=50,default_end="start"):
     """Assign at the junction-facing edge, not all genes crossed by a flank."""
-    sides={"start" if "front" in e["adapter"] else "end" for e in evidence if e["adapter"].startswith("hermes_")}
+    sides={"start" if "front" in e["adapter"] else "end" for e in evidence if e["adapter"].startswith(("transposon_","hermes_"))}
     info=dict(window_bases=window,minimum_aligned_bases=min_bases,confirmed_junction=position is not None)
     if len(sides)>1:
         return [],dict(info,reason="Competing Hermes ends; junction-facing end is ambiguous")
@@ -375,7 +375,7 @@ def link_results(root,genes,selected_fitness=None):
                     out.append(dict(gene_id=gid,kind=kind,analysis_or_sample=path.parent.name,source=str(path),**{k:row[k] for k in keys if k in row}))
     return out
 
-def identify(project_config,inputs,output,hermes=None,threads=2,min_length=80,min_identity=.9,min_mapq=20,
+def identify(project_config,inputs,output,transposon=None,threads=2,min_length=80,min_identity=.9,min_mapq=20,
              quality=20,overlap=12,error_rate=.15,window=200,junction_min_overlap=20,fitness_result=None,condition="",pool="",
              link_project_config=None,replace_current=False,junction_gene_window=100,junction_gene_min_bases=50,junction_read_end="start"):
     output=Path(output).resolve()
@@ -394,8 +394,10 @@ def identify(project_config,inputs,output,hermes=None,threads=2,min_length=80,mi
     if not fasta.is_file() or not _index_complete(index):raise ValueError("Prepare the selected reference FASTA and Bowtie2 index first")
     bowtie=shutil.which("bowtie2") or str(Path(sys.executable).parent/"bowtie2")
     if not Path(bowtie).is_file():raise ValueError("bowtie2 is missing from the environment")
-    hermes=Path(hermes or REPO_ROOT/"resources/transposons/hermes/L34807.1.fasta")
-    if not hermes.is_file():raise ValueError("Hermes reference FASTA is missing")
+    # Any element works: the adapters are derived from whichever construct is given, and the arbitrary
+    # PCR primer is universal. Hermes is only the default because it is what this laboratory uses.
+    transposon=Path(transposon or REPO_ROOT/"resources/transposons/hermes/L34807.1.fasta")
+    if not transposon.is_file():raise ValueError(f"Transposon FASTA is missing: {transposon}")
     reads=load_reads(inputs,quality)
     parameters=dict(threads=threads,min_length=min_length,min_identity=min_identity,min_mapq=min_mapq,quality=quality,
                     overlap=overlap,error_rate=error_rate,terminal_window=window,junction_min_overlap=junction_min_overlap,condition=condition,pool=pool,
@@ -414,7 +416,7 @@ def identify(project_config,inputs,output,hermes=None,threads=2,min_length=80,mi
             raise ValueError("Fitness result must be an existing file in the active project")
     link_files=[] if root is None else ([Path(fitness_result)] if fitness_result else sorted((root/"treated_vs_parent").glob("*/treated_vs_parent_results.csv")))
     if root is not None:link_files+=sorted((root/"summary").glob("*/*.feature_table.RDF_1.csv"))
-    reference_hash,hermes_hash=digest(fasta),digest(hermes)
+    reference_hash,hermes_hash=digest(fasta),digest(transposon)
     fingerprint=request_fingerprint(reads,link_context["project_id"] if link_context else "universal",reference_hash,hermes_hash,genes,parameters,link_files,versions)
     cached=cached_result(output,fingerprint)
     if cached:return cached
@@ -428,11 +430,11 @@ def identify(project_config,inputs,output,hermes=None,threads=2,min_length=80,mi
     # This evidence is diagnostic, not authorization for an exact junction call.
     pre_qc=output/"pre_qc_hermes";pre_qc.mkdir()
     original=[dict(read_id=r["read_id"],sequence=r["pre_qc_sequence"]) for r in reads]
-    clip_reads(original,hermes,pre_qc,commands,overlap,error_rate,window)
+    clip_reads(original,transposon,pre_qc,commands,overlap,error_rate,window)
     for r,raw in zip(reads,original):
-        r["hermes_clipping_before_qc"]=[e for e in raw["clipping"] if e["adapter"].startswith("hermes_")]
+        r["hermes_clipping_before_qc"]=[e for e in raw["clipping"] if e["adapter"].startswith(("transposon_","hermes_"))]
         r["hermes_overlap_before_qc_bases"]=max((e["end"]-e["start"] for e in r["hermes_clipping_before_qc"]),default=0)
-    adapters=clip_reads(reads,hermes,output,commands,overlap,error_rate,window)
+    adapters=clip_reads(reads,transposon,output,commands,overlap,error_rate,window)
     eligible={r["read_id"] for r in reads if len(r["clean_sequence"])>=min_length};query=output/"alignment_input.fasta"
     with query.open("w") as f:
         for r in reads:
@@ -490,7 +492,7 @@ def identify(project_config,inputs,output,hermes=None,threads=2,min_length=80,mi
         annotation_metadata=annotation_metadata,linked_project_id=link_context["project_id"] if link_context else None,
         linked_project_config=str(Path(link_project_config).resolve()) if link_project_config else None,
         request_fingerprint=fingerprint,reused=False,
-        reference=str(fasta),reference_species=context["species"],reference_sha256=reference_hash,hermes_reference=str(hermes),hermes_sha256=hermes_hash,
+        reference=str(fasta),reference_species=context["species"],reference_sha256=reference_hash,hermes_reference=str(transposon),transposon_reference=str(transposon),hermes_sha256=hermes_hash,
         inputs=[str(Path(p).resolve()) for p in inputs],input_hashes={str(Path(p).resolve()):digest(p) for p in inputs if Path(p).is_file()},
         parameters=parameters,
         adapters=adapters,versions=versions,commands=commands,results=results,output_dir=str(final_output),

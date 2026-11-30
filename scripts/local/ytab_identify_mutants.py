@@ -12,7 +12,11 @@ def main():
     p.add_argument("--input",nargs="+",required=True,type=Path)
     current=Path(__file__).resolve().parents[2]/"output/mutant_screen/current"
     p.add_argument("--output",type=Path,default=current,help="Default: shared current identification loaded by Shiny; specify another directory for standalone results")
-    p.add_argument("--hermes",type=Path)
+    # The arbitrary PCR primer is universal, so any transposon works: pair it with your element-specific
+    # primer and give the element here. resources/transposons/ carries Hermes, Ac/Ds and piggyBac.
+    # --hermes is the old spelling, kept so existing commands and scripts keep working.
+    p.add_argument("--transposon","--hermes",dest="transposon",type=Path,
+                   help="FASTA of one complete element with both terminal ends (default: Hermes)")
     for name,default in (("threads",2),("min-length",80),("min-mapq",20),("quality",20),("overlap",12),("window",200),("junction-min-overlap",20),("junction-gene-window",100),("junction-gene-min-bases",50)):
         p.add_argument("--"+name,type=int,default=default)
     p.add_argument("--min-identity",type=float,default=.9)
