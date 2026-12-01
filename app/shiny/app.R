@@ -336,6 +336,23 @@ server <- function(input, output, session) {
       if (dir.exists("/Volumes")) roots <- c(roots, Volumes="/Volumes")
       if (dir.exists("/mnt")) roots <- c(roots, Mounts="/mnt")
     }
+      # A deployment states where its users' data actually arrives: YTAB_FILE_ROOTS="Lab data=/srv/data;Scratch=/scratch".
+      # The chooser browses the machine the app runs on, which on a server is nobody's own computer, so "~" is the
+      # service account's home and useless. Entries are ";"- or newline-separated, a bare path is labelled by its
+      # basename, and a directory that does not exist is skipped rather than failing the app. Unset, nothing changes.
+      configured_roots <- local({
+        out <- character(0)
+        for (entry in trimws(strsplit(Sys.getenv("YTAB_FILE_ROOTS", ""), "[;\n]")[[1]])) {
+          if (!nzchar(entry)) next
+          named <- grepl("=", entry, fixed = TRUE)
+          path <- path.expand(trimws(if (named) sub("^[^=]*=", "", entry) else entry))
+          name <- trimws(if (named) sub("=.*$", "", entry) else basename(path))
+          if (!nzchar(name)) name <- basename(path)
+          if (dir.exists(path)) out[[name]] <- normalizePath(path, mustWork = FALSE)
+        }
+        out
+      })
+      if (length(configured_roots)) roots <- c(configured_roots, if (is.function(roots)) roots() else roots)
     shinyFiles::shinyDirChoose(input, "fastq_dir_choose", roots=roots, session=session, restrictions=system.file(package="base"))
     observeEvent(input$fastq_dir_choose, {
       parsed <- shinyFiles::parseDirPath(roots, input$fastq_dir_choose)
