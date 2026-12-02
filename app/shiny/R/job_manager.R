@@ -6,7 +6,12 @@ json_safe_value <- function(value) {
   value
 }
 atomic_json_write <- function(path, value) {
-  dir.create(dirname(path), recursive=TRUE, showWarnings=FALSE)
+  # A deployment where the service account cannot create this directory otherwise fails on the temporary file
+  # with a message naming a path nobody chose, so name the directory and the likely cause instead.
+  target_dir <- dirname(path)
+  if (!dir.exists(target_dir)) dir.create(target_dir, recursive=TRUE, showWarnings=FALSE)
+  if (!dir.exists(target_dir)) stop("Could not create the directory this run writes into: ", target_dir,
+                                    " \u2014 the account running the app may not have permission to write there.", call.=FALSE)
   tmp <- tempfile(pattern=paste0(".",basename(path),"."),tmpdir=dirname(path))
   writeLines(jsonlite::toJSON(json_safe_value(value),auto_unbox=TRUE,pretty=TRUE,null="null"),tmp,useBytes=TRUE)
   if(!file.rename(tmp,path)){unlink(tmp);stop("Could not atomically write job state: ",path)}

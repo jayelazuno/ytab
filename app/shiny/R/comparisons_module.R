@@ -168,7 +168,12 @@ mc_ggplot <- function(choice, data, pair = NULL, s = cmp_default_display(), extr
     return(p %||% (ggplot2::ggplot() + ggplot2::annotate("text", x = 0, y = 0,
       label = "No genes with both means in this pair") + ggplot2::theme_void()))
   }
-  d <- data$pairs[data$pairs$pair == pair & data$pairs$status == "tested", , drop = FALSE]
+  # With no results yet there are no columns to plot, so say so rather than letting ggplot fail on a missing
+  # aesthetic. The comet, heatmap and correlation branches above all guard the same way.
+  pairs <- if (is.data.frame(data$pairs)) data$pairs else data.frame()
+  d <- if (all(c("pair", "status") %in% names(pairs))) pairs[pairs$pair == pair & pairs$status == "tested", , drop = FALSE] else pairs
+  validate(need(nrow(d) > 0 && all(c("log2FC", "p_value", "call_all_pairs") %in% names(d)),
+                "No tested genes in this comparison yet. Run the multi-condition analysis to see the volcano."))
   direction <- extra$direction %||% "both"
   if (direction %in% c("depleted", "enriched")) d$call_all_pairs[d$call_all_pairs %in% setdiff(c("depleted", "enriched"), direction)] <- "other direction"
   d$call_all_pairs <- factor(d$call_all_pairs, levels = c("depleted", "enriched", "not significant", "other direction"))
