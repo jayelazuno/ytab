@@ -57,7 +57,11 @@ comparisons_mc_ui <- function() ytab_two_column_layout(
     uiOutput("mc_condition_controls"),
     tags$details(class = "ytab-more-options", tags$summary("Settings"),
       radioButtons("mc_test", "Tests", c("ANOVA and all-pairs" = "both", "ANOVA" = "anova", "All-pairs" = "all-pairs"), "both"),
-      numericInput("mc_fdr", "FDR", .05, min = .001, max = .25, step = .01)),
+      numericInput("mc_fdr", "FDR", .05, min = .001, max = .25, step = .01),
+      # A gene is called when its change is unlikely under the null, and becomes a hit when the change is
+      # also large enough. Hits are ranked once across every pair, since all pairs share one FDR family.
+      # Two-fold is the published requirement; 0 makes every call a hit.
+      numericInput("mc_hit_min_log2fc", "Minimum |log2FC| for a call to be a hit", 1, min = 0, max = 10, step = .25)),
     actionButton("mc_run", "Run multi-condition tests", class = "btn-primary"),
     tags$hr(),
     uiOutput("mc_result_selector"),
@@ -308,7 +312,9 @@ comparisons_server <- function(input, output, session, repo_root, active, active
     args <- c("--project-config", active_project_path(), ytab_flag("--normalized", if (length(input$mc_norm_run)) file.path(input$mc_norm_run, "experiment", "methods"), required = TRUE),
               "--normalization", input$mc_method %||% "betageom", as.vector(rbind("--sample", paste0(a$observation_id, "=", a$condition))),
               "--reference-condition", input$mc_reference %||% a$condition[[1L]], "--test", input$mc_test %||% "both",
-              "--fdr", as.character(input$mc_fdr %||% .05), if (isTRUE(input$mc_stratify)) "--stratify-libraries", "--output", out)
+              "--fdr", as.character(input$mc_fdr %||% .05),
+              ytab_flag("--hit-min-log2FC", as.character(input$mc_hit_min_log2fc %||% 1), required = TRUE),
+              if (isTRUE(input$mc_stratify)) "--stratify-libraries", "--output", out)
     start("ytab_multicondition_project.py", args, "multicondition", "Multi-condition tests started; permutation tests can take several minutes.")
   }, ignoreInit = TRUE)
 

@@ -8,8 +8,10 @@
 # z-score and resampling miss between them. It remains a CLI method (`ytab control-gumbel`) and a reported result; see
 # docs/methods. Its name and colour stay below so comparisons already made with it still display.
 
-tvc_method_choices <- c("Local-abundance z-score" = "zscore",
-                        "Resampling" = "resampling")   # validation status: Methods drawer
+# Resampling leads and is the default: the app's output is calls, and resampling is the method whose calls
+# are calibrated. Each method's Methods drawer carries the numbers and the trade-off.
+tvc_method_choices <- c("Resampling" = "resampling",
+                        "Local-abundance z-score" = "zscore")   # validation status: Methods drawer
 
 # Labels for every method a stored run may name, including ones no longer offered.
 tvc_method_labels <- c(tvc_method_choices, "Control-conditioned Gumbel (depletion only)" = "gumbel")
@@ -49,9 +51,9 @@ tvc_zscore_methods_text <- function() ytab_methods_drawer(
     tags$li(tags$b("Statistic. "), "Replicate libraries of each condition are averaged; a gene's log2 fold change between the treated and control means is divided by the noise expected at that gene's abundance."),
     tags$li(tags$b("Noise model. "), "Fitted to the controls of each background: running SD of control\u2013control log2 ratios against abundance, SD = m1 + m2\u00b7A^m3."),
     tags$li(tags$b("Call threshold. "), "The 99th percentile of control\u2013control |z|."),
-    tags$li(tags$b("Input. "), "BGC from the latest normalization run by default; gene totals of its normalized site counts, per million of the mean library total, so the 0.5 pseudocount means the same as with CPM. Any other normalization can be chosen."),
+    tags$li(tags$b("Input. "), "aBGC from the latest normalization run by default; gene totals of its normalized site counts, per million of the mean library total, so the 0.5 pseudocount means the same as with CPM. Any other normalization can be chosen."),
     tags$li(tags$b("Output. "), "One call per gene \u2014 depleted, enriched or none \u2014 from the replicate means. Per-pool z-scores are kept as a diagnostic."),
-    tags$li(tags$b("Where it is weak. "), "The threshold is how much two controls disagree, not an error rate, and the treated libraries are noisier than the controls it was fitted on. On the benchmark it made 64 false calls per null experiment with BGC, and its false discovery rate with planted effects was 15\u201355%. It is kept because it ", tags$b("ranks"), " better than anything else tested (precision at K +0.086 over resampling): use it to prioritise genes, and resampling for a list with an error rate.")),
+    tags$li(tags$b("Where it is weak. "), "The threshold is how much two controls disagree, not an error rate, and the treated libraries are noisier than the controls it was fitted on. On the benchmark it made 43 false calls per null experiment with aBGC — the best-controlled arm, against 64 with BGC — and its false discovery rate with planted effects was 15\u201355%. It is kept because it ", tags$b("ranks"), " better than anything else tested (precision at K +0.086 over resampling): use it to prioritise genes, and resampling for a list with an error rate.")),
   ytab_reference("Follows Gale et al. 2020 (G3 10:3859\u20133870)."),
   tags$p("Command: ", tags$code("ytab fitness"), "."))
 
@@ -59,9 +61,9 @@ tvc_resampling_methods_text <- function() ytab_methods_drawer(
   tags$ul(class = "ytab-method-points",
     tags$li(tags$b("Statistic. "), "A permutation test on a gene's normalized site counts in control versus treated libraries, permuted within each pool when there are several. Two-sided, Benjamini\u2013Hochberg FDR."),
     tags$li(tags$b("Null. "), "Enumerated exactly by grid convolution; Monte Carlo is the fallback."),
-    tags$li(tags$b("Input. "), "BGC by default. With BGC the treated libraries are recentred (trimmed sum) so that typical genes show no change."),
-    tags$li(tags$b("Validation. "), "Passed its pre-registered calibration gates with BGC: 0.05\u20130.075 false calls per null experiment, false discovery rate 6.3% against a 5% target. Across the other normalizations it ranged 6\u201312%."),
-    tags$li(tags$b("Where it is weak. "), "Power comes from the number of sites, so a gene with few sites cannot reach significance however far it moved.")),
+    tags$li(tags$b("Input. "), "aBGC by default. With either beta-geometric arm the treated libraries are recentred (trimmed sum) so that typical genes show no change."),
+    tags$li(tags$b("Validation. "), "Passed its pre-registered calibration gates with aBGC: 0.075 false calls per null experiment, false discovery rate 6.2% against a 5% target. Across the other normalizations it ranged 6\u201312%."),
+    tags$li(tags$b("Where it is weak. "), "Power comes from the number of sites, so a gene with few sites cannot reach significance however far it moved. It also ", tags$b("ranks"), " less well than the z-score (precision at K \u22120.086): its calls come with an error rate, but for ordering candidates the z-score is the better of the two.")),
   ytab_reference("Adapted from TRANSIT's resampling (DeJesus et al. 2015, PLoS Comput Biol 11:e1004401)."),
   tags$p("Command: ", tags$code("ytab treated-vs-control --method resampling"), "."))
 
@@ -78,6 +80,12 @@ tvc_run_ui <- function() ytab_two_column_layout(
       actionButton("tvc_select_all", "Select all", class = "btn-secondary"),
       actionButton("tvc_clear_selection", "Clear selection", class = "btn-secondary")),
     numericInput("tvc_fdr", "FDR", .05, min = .001, max = .25, step = .01),
+      # A gene is called on its q-value alone; it becomes a hit when its effect is also large enough, and
+      # only hits are ranked and labelled. Two-fold is the published requirement; 0 makes every call a hit.
+      numericInput("tvc_hit_min_log2fc", "Minimum |log2FC| for a call to be a hit", 1, min = 0, max = 10, step = .25),
+      selectInput("tvc_hit_order", "Rank hits by",
+                  c("Significance, then effect (recommended)" = "significance",
+                    "Effect size, then significance" = "effect")),
     radioButtons("tvc_execution_mode", "Execution mode",
                  c("Preview analysis" = "preview", "Run analysis" = "run"), "preview", inline = TRUE),
     uiOutput("tvc_run_summary"),
@@ -115,13 +123,13 @@ tvc_results_ui <- function() ytab_two_column_layout(
 # alone it reads as a stray control floating on the page background.
 tvc_run_tab_ui <- function() tagList(
   tags$div(class = "ytab-method-switch",
-    radioButtons("tvc_method", "Method", tvc_method_choices, "zscore", inline = TRUE)),
+    radioButtons("tvc_method", "Method", tvc_method_choices, "resampling", inline = TRUE)),
   conditionalPanel("input.tvc_method == 'zscore'", fitness_run_ui()),
   conditionalPanel("input.tvc_method != 'zscore'", tvc_run_ui()))
 
 tvc_results_tab_ui <- function() tagList(
   tags$div(class = "ytab-method-switch",
-    radioButtons("tvc_results_method", "Method", c(tvc_method_choices, "Compare methods" = "agreement"), "zscore",
+    radioButtons("tvc_results_method", "Method", c(tvc_method_choices, "Compare methods" = "agreement"), "resampling",
                  inline = TRUE)),
   conditionalPanel("input.tvc_results_method != 'agreement'", tvc_results_ui()),
   conditionalPanel("input.tvc_results_method == 'agreement'", tvc_agreement_ui()))
@@ -204,8 +212,16 @@ tvc_label_rows <- function(d, method, n, extra) cmp_label_rows(d, d$call, tvc_si
 cmp_uncalled <- c("not significant", "other direction", "No interaction", "other class")
 cmp_label_rows <- function(d, call, sig, n, extra) {
   n <- suppressWarnings(as.integer(n)); if (!length(n) || is.na(n)) n <- 0L
-  called <- which(!as.character(call) %in% cmp_uncalled & is.finite(sig))
-  top <- called[order(-sig[called])][seq_len(min(max(0L, n), length(called)))]
+  # Label top HITS when the result carries the pipeline's hit rank: a hit is a called gene whose effect is
+  # also large enough, ranked by significance then effect, so the labels agree with the ranked table. A
+  # result without that column (an older run) falls back to ranking called genes by significance alone.
+  rank <- suppressWarnings(as.numeric(d$rank_both %||% NA_real_))
+  if (length(rank) == nrow(d) && any(is.finite(rank))) {
+    top <- order(rank)[seq_len(min(max(0L, n), sum(is.finite(rank))))]
+  } else {
+    called <- which(!as.character(call) %in% cmp_uncalled & is.finite(sig))
+    top <- called[order(-sig[called])][seq_len(min(max(0L, n), length(called)))]
+  }
   wanted <- toupper(unlist(strsplit(extra %||% "", "[,;[:space:]]+"))); wanted <- wanted[nzchar(wanted)]
   union(top, which(toupper(d$ORF) %in% wanted | toupper(d$Name) %in% wanted))
 }
@@ -369,9 +385,12 @@ tvc_server <- function(input, output, session, repo_root, active, active_project
 
   # Z-score input: total reads (CPM) or any method of a normalization run ("<run>|<method>").
   output$fitness_normalization_selector <- renderUI({
-    # Default: BGC of the latest run that has it (total reads only when no run has BGC); a valid earlier choice is kept.
-    choices <- c(list("Without a normalization run" = c("Total reads (CPM)" = "cpm")), tvc_norm_choices(norm_runs()))
-    selected <- if (length(choices) > 1L) tvc_norm_default(choices[-1L], "betageom", isolate(input$fitness_normalization)) else "cpm"
+    # Default: aBGC of the latest run that has it (total reads only when no run has aBGC); a valid earlier choice is kept.
+    # "Without a normalization run" read as "unnormalized". CPM is a normalization -- it scales by the
+      # library total, the same quantity as total reads -- so the group says where the numbers come from.
+      choices <- c(list("From the raw tables, no normalization run needed" = c("Total reads (CPM)" = "cpm")),
+                   tvc_norm_choices(norm_runs()))
+    selected <- if (length(choices) > 1L) tvc_norm_default(choices[-1L], "aBGC", isolate(input$fitness_normalization)) else "cpm"
     if (identical(isolate(input$fitness_normalization), "cpm")) selected <- "cpm"
     selectInput("fitness_normalization", "Normalization", choices, selected)
   })
@@ -386,13 +405,13 @@ tvc_server <- function(input, output, session, repo_root, active, active_project
     choices <- tvc_norm_choices(runs, allowed)
     if (!length(choices)) return(tags$p(class = "text-warning", sprintf("No normalization run has a normalization the %s accepts (%s). Add one in Normalization.",
       if (identical(method, "gumbel")) "Gumbel" else "resampling", paste(as.character(norm_method_label(allowed)), collapse = ", "))))
-    selectInput("tvc_norm_choice", "Normalization", choices, tvc_norm_default(choices, if (identical(method, "gumbel")) "ttr" else "betageom", isolate(input$tvc_norm_choice)))
+    selectInput("tvc_norm_choice", "Normalization", choices, tvc_norm_default(choices, if (identical(method, "gumbel")) "ttr" else "aBGC", isolate(input$tvc_norm_choice)))
   })
   tvc_norm <- reactive({ parts <- strsplit(input$tvc_norm_choice %||% "", "|", fixed = TRUE)[[1L]]
     if (length(parts) == 2L) list(run = parts[[1L]], method = parts[[2L]]) else NULL })
   # The drawer follows the method whose result is on screen, so the page never carries the one you are not reading.
   output$tvc_results_methods_text <- renderUI(
-    if (identical(input$tvc_results_method %||% "zscore", "resampling")) tvc_resampling_methods_text()
+    if (identical(input$tvc_results_method %||% "resampling", "resampling")) tvc_resampling_methods_text()
     else tvc_zscore_methods_text())
   output$tvc_run_title <- renderUI(names(tvc_method_labels)[tvc_method_labels == (input$tvc_method %||% "resampling")])
 
@@ -450,7 +469,9 @@ tvc_server <- function(input, output, session, repo_root, active, active_project
     out <- ytab_new_run_dir(file.path(active()$project_root, "treated_vs_control"), method)
     args <- c("--project-config", active_project_path(), "--method", method, ytab_flag("--normalization-run", norm$run, required = TRUE),
               ytab_flag("--normalization", norm$method, required = TRUE), "--comparisons", paste(comparisons, collapse = ","),
-              "--fdr", as.character(input$tvc_fdr %||% .05), "--output", out)
+              "--fdr", as.character(input$tvc_fdr %||% .05),
+              ytab_flag("--hit-min-log2FC", as.character(input$tvc_hit_min_log2fc %||% 1), required = TRUE),
+              ytab_flag("--hit-order", input$tvc_hit_order %||% "significance", required = TRUE), "--output", out)
     # Preview is the pipeline's own --dry-run: it validates the inputs and reports what it would write.
     if (identical(input$tvc_execution_mode %||% "preview", "preview")) args <- c(args, "--dry-run")
     start("ytab_treated_vs_control.py", args, "treated_vs_control",
@@ -461,7 +482,7 @@ tvc_server <- function(input, output, session, repo_root, active, active_project
   # ---- Results -----------------------------------------------------------------------------------------------------
   # One view for the three methods. Resampling and Gumbel results are run folders with a genes.tsv; a z-score result is
   # a treated_vs_parent folder, read through tvc_zscore_genes().
-  results_method <- reactive(input$tvc_results_method %||% "zscore")
+  results_method <- reactive(input$tvc_results_method %||% "resampling")
   method_runs <- reactive({
     if (identical(results_method(), "zscore")) { r <- zscore_runs()
       return(data.frame(path = vapply(r, `[[`, "", "output_dir"), label = vapply(r, fitness_result_display_name, ""), stringsAsFactors = FALSE)) }
@@ -676,6 +697,11 @@ tvc_agreement_colours <- c(zscore = "#0072B2", resampling = "#E69F00", gumbel = 
 tvc_agreement_ui <- function() ytab_two_column_layout(
   controls = ytab_control_panel("Compare methods",
     uiOutput("tvc_ag_inputs"),
+      # Genes are called on significance alone -- the z-score on |z| against a control-control quantile,
+      # resampling on a BH q-value -- and a called gene becomes a hit when its effect is also large enough.
+      # The comparison is on hits, so the two methods meet one rule rather than each one's own threshold.
+      # Two-fold is the published requirement and both pipelines' own default; 0 makes every call a hit.
+      numericInput("tvc_ag_min_log2fc", "Minimum |log2FC| for a call to be a hit", 1, min = 0, max = 10, step = 0.25),
     actionButton("tvc_ag_run", "Compare", class = "btn-primary"),
     tags$hr(),
     uiOutput("tvc_ag_result_selector"),
@@ -704,7 +730,7 @@ tvc_agreement_ui <- function() ytab_two_column_layout(
              "A comparison that includes a stored control-conditioned Gumbel result is not reading a threshold difference at all: that test scores the longest run of consecutive depleted sites rather than the gene's overall shift, so it finds a different shape of depletion \u2014 a gene with a contiguous dead stretch but only a mild average change is its kind, and a gene whose sites are all modestly down with no dead run is resampling's. ",
              "A high Spearman of effect next to a low Spearman of signed significance is the sign of it: the pair agrees on how much each gene changed and disagrees on what counts as evidence. ",
              "Low recovery there is complementary coverage rather than error, but it does not make the union a hit list: joining two error-controlled lists keeps neither one's error rate."),
-      tags$p("Command: ", tags$code("ytab tvc-agreement --zscore RUN --resampling RUN --output DIR"), "."))))
+      tags$p("Command: ", tags$code("ytab tvc-agreement --zscore RUN --resampling RUN --output DIR --min-abs-log2fc 1"), "."))))
 
 # Chosen directions, in a fixed order, as panel titles.
 tvc_agreement_directions <- c(depleted = "Depleted calls", enriched = "Enriched calls")
@@ -883,7 +909,10 @@ tvc_agreement_server <- function(input, output, session, repo_root, active, star
     chosen <- chosen[nzchar(chosen)]
     if (length(chosen) < 2L) { showNotification("Choose results of at least two methods.", type = "error"); return() }
     out <- ytab_new_run_dir(root(), paste(names(chosen), collapse = "_"))
-    start("ytab_tvc_agreement.py", c(as.vector(rbind(paste0("--", names(chosen)), unname(chosen))), "--output", out), "tvc_agreement", "Method comparison started.")
+    gate <- suppressWarnings(as.numeric(input$tvc_ag_min_log2fc %||% 1))
+    if (!is.finite(gate) || gate < 0) gate <- 0
+    start("ytab_tvc_agreement.py", c(as.vector(rbind(paste0("--", names(chosen)), unname(chosen))), "--output", out,
+                                         ytab_flag("--min-abs-log2fc", format(gate, trim = TRUE), required = TRUE)), "tvc_agreement", "Method comparison started.")
   }, ignoreInit = TRUE)
   output$tvc_ag_result_selector <- renderUI({ x <- runs()
     if (!nrow(x)) return(tags$p(class = "text-muted", "No comparison yet: choose results above and click Compare."))

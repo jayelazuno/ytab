@@ -61,6 +61,7 @@ class Settings:
     recenter_trim: float = .2
     hit_min_log2FC: float = 1.     # top hits: called genes with |log2FC| at least this (2-fold, Gale et al. 2020)
     hit_min_abundance: float = 0.  # optional abundance floor for top hits (per million); off by default
+    hit_order: str = "significance"  # rank hits by |z| then |log2FC| (default), or "effect" to lead with |log2FC|
     noise: str = "control"         # control (two-control noise model) | comparison (fitted to each comparison's own log ratios)
     noise_controls: str = "first-two"   # first-two (Gale et al. 2020: one control pair) | all (every pair of the background's controls, pooled)
     comparison_z: float = 3.       # call threshold with noise="comparison" (|z| >= 3, Gale et al. 2020; Nickels et al. 2025)
@@ -268,7 +269,11 @@ def _rank_hits(frame: pd.DataFrame, s: Settings) -> pd.DataFrame:
                                       ("both", ok & ((called_dep & (lfc <= -s.hit_min_log2FC)) | (called_enr & (lfc >= s.hit_min_log2FC))), np.abs(z))):
         zdir = np.where(np.isfinite(zdir), zdir, 0.)
         idx = np.flatnonzero(eligible)
-        order = idx[np.lexsort((frame.feature_id.to_numpy(str)[idx], -np.abs(lfc[idx]), -zdir[idx]))]
+        # lexsort's LAST key is primary. |z| already carries the effect divided by the noise expected at
+        # that abundance, so it leads by default; hit_order "effect" leads with magnitude instead.
+        primary, secondary = ((-np.abs(lfc[idx]), -zdir[idx]) if s.hit_order == "effect"
+                              else (-zdir[idx], -np.abs(lfc[idx])))
+        order = idx[np.lexsort((frame.feature_id.to_numpy(str)[idx], secondary, primary))]
         rank = np.full(len(frame), np.nan); rank[order] = np.arange(1, len(order)+1)
         frame[f"z_strength_{direction}"] = zdir; frame[f"rank_{direction}"] = rank
     return frame
@@ -412,6 +417,15 @@ def run(comparison_design: Path, output: Path, sample_files: dict | None = None,
             treated=";".join(treated), parent_mean=p, treated_mean=t, recenter_factor=factor, A_exp=a, log2FC=m, sd_local=sd, z=z,
             Zthr=thr, call=call_of(z, thr))))
     combined = pd.concat(combined, ignore_index=True)
+    # The hit layer belongs in this table too, not only in top_hit_evidence.csv: this is the table the
+    # comparison and the plots read, and without it a hit cannot be told from a call there. Ranked within
+    # each background x condition, since a z is only comparable with others fitted on the same controls.
+    # A_exp is this frame's name for the abundance _rank_hits expects.
+    ranked = []
+    for _, group in combined.groupby(["background", "treated_condition"], sort=False):
+        group = group.copy(); group["mean_abundance"] = group["A_exp"]
+        ranked.append(_rank_hits(group.reset_index(drop=True), s).drop(columns="mean_abundance"))
+    combined = pd.concat(ranked, ignore_index=True)
     combined.merge(annot, on="feature_id", how="left").to_csv(tables/"treated_vs_parent.combined.log2fc_z.csv", index=False)
 
     g = by_pair.assign(enr=by_pair.call == "enriched", dep=by_pair.call == "depleted", abs_z=by_pair.z.abs()).groupby("feature_id", sort=True)

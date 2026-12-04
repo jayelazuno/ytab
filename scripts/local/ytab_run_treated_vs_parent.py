@@ -11,7 +11,9 @@ def main():
     p.add_argument("--input-mode",choices=("auto","raw-summary"),default="auto"); p.add_argument("--annotate-classifier",action="store_true")
     p.add_argument("--classifier-target"); p.add_argument("--force",action="store_true"); p.add_argument("--dry-run",action="store_true")
     p.add_argument("--keep-going",action="store_true"); p.add_argument("--extra-r-arg",action="append",default=[])
-    p.add_argument("--normalization",default="cpm",help="cpm (default, from raw SummaryTables) or a Site Normalization method, e.g. betageom")
+    p.add_argument("--normalization",default="cpm",help="betageom (BGC) is recommended and is the app's default; it needs "
+                   "--normalization-run. cpm is the default here only because it is the one method computed from the raw "
+                   "SummaryTables with no prior run, and it reproduces the published analysis")
     p.add_argument("--normalization-run",type=Path,help="Site Normalization run directory (with --normalization other than cpm)")
     p.add_argument("--job-id");p.add_argument("--progress-file",type=Path);a=p.parse_args()
     try:

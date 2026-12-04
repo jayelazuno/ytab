@@ -25,7 +25,25 @@ ytab_plot_frame <- function(plot_ui, width = "standard", type = "app-rendered") 
 # live here rather than in one module's file.
 # Labels rows `rows` of `d` (points at columns x, y) on plot `p`: kept as the plot's "tvc_labels" attribute, which
 # tvc_plotly() draws as draggable, de-overlapped annotations, or drawn with ggrepel for downloads (interactive = FALSE).
+# A ring around every hit, drawn over the points without touching their colour. Colour keeps meaning the
+# call -- what the test found unlikely under the null -- and the ring means the gene also cleared the
+# effect gate, so both layers are readable at once rather than one replacing the other. A result with no
+# hit column (a run made before the hit stage) simply gets no rings.
+cmp_hit_ring <- function(p, d, x, y, s) {
+  rank <- suppressWarnings(as.numeric(d$rank_both %||% NA_real_))
+  if (length(rank) != nrow(d) || !any(is.finite(rank))) return(p)
+  h <- d[is.finite(rank), , drop = FALSE]
+  h$.hx <- as.numeric(h[[x]]); h$.hy <- as.numeric(h[[y]])
+  h <- h[is.finite(h$.hx) & is.finite(h$.hy), , drop = FALSE]
+  if (!nrow(h)) return(p)
+  p + ggplot2::geom_point(data = h, ggplot2::aes(x = .hx, y = .hy), inherit.aes = FALSE, shape = 21,
+                          fill = NA, colour = "black", stroke = .45, size = s$point_size + 1.1,
+                          alpha = min(1, s$point_opacity + .25))
+}
+
+
 cmp_label_plot <- function(p, d, rows, x, y, s, interactive = FALSE) {
+  p <- cmp_hit_ring(p, d, x, y, s)
   p <- p + ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = .08)) + ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(.05, .12)))
   l <- d[rows, , drop = FALSE]; if (!nrow(l)) return(p)
   l$tag <- ifelse(!is.na(l$Name) & nzchar(l$Name) & l$Name != l$ORF, l$Name, l$ORF); l$.lx <- as.numeric(l[[x]]); l$.ly <- as.numeric(l[[y]])

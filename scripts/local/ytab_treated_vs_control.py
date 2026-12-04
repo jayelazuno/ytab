@@ -55,6 +55,9 @@ def main():
     p.add_argument("--normalization-run", required=True, type=Path); p.add_argument("--normalization")
     p.add_argument("--comparisons", help="Comma-separated comparison IDs (default: all included)")
     p.add_argument("--fdr", type=float, default=.05); p.add_argument("--output", required=True, type=Path)
+    # Forwarded to the method: a called gene becomes a hit at this |log2FC|, and only hits are ranked.
+    p.add_argument("--hit-min-log2FC", type=float, default=1., dest="hit_min_log2FC")
+    p.add_argument("--hit-order", choices=("significance", "effect"), default="significance", dest="hit_order")
     p.add_argument("--dry-run", action="store_true",
                    help="validate the inputs and report what would be written, then stop")
     a = p.parse_args()
@@ -91,7 +94,7 @@ def main():
     for i, (key, g) in enumerate(selected.items(), 1):
         print(f"{i}/{len(selected)} {a.method}: {g['background']}, {g['condition']} ({len(g['controls'])} controls, {len(g['treatments'])} treated)", file=sys.stderr, flush=True)
         command = [sys.executable, script, "--normalized", methods, "--normalization", normalization, "--gff", gff, "--reference", fasta,
-                   "--output", out/key, "--fdr", a.fdr,
+                   "--output", out/key, "--fdr", a.fdr, "--hit-min-log2FC", a.hit_min_log2FC, "--hit-order", a.hit_order,
                    *[x for s in g["controls"] for x in ("--control", obs[s]["observation_id"])],
                    *[x for s in g["treatments"] for x in ("--treatment", obs[s]["observation_id"])]]
         if a.method == "resampling":

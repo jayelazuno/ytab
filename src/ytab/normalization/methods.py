@@ -53,19 +53,29 @@ METHODS = {m.id:m for m in (
       "Scales each library's total reads to the mean total within the selected normalization group.",
       "factor_j = mean_group(total_support) / total_support_j",
       "A simple baseline when support-depth differences dominate and a few sites do not dominate totals.",
-      "Sensitive to extreme counts and global composition changes; group membership sets the scale.",
+        "Sensitive to extreme counts and global composition changes; group membership sets the scale. With "
+        "resampling its pooled empirical FDR over R27's signal scenarios is 0.118, above the 0.10 gate the other "
+        "four arms clear (nzmean and ttr 0.070, BGC 0.063, aBGC 0.062), and it produced 16 swap-null calls "
+        "against nzmean's 1; prefer another arm for calls unless reproducing a total-read workflow.",
       ("total support","high-count concentration","matched-control agreement")),
     Method("nzmean","Nonzero-mean scaling","available","raw insertion-site counts",
       "Scales each library's mean reads per occupied site to the group average.",
       "factor_j = mean_group(positive_site_mean) / positive_site_mean_j",
       "A comparison method when the intended quantity is support per occupied site rather than density-adjusted support.",
-      "Does not adjust insertion density; ignores zeros when estimating the scale and remains sensitive to high counts.",
+        "Does not adjust insertion density; ignores zeros when estimating the scale and remains sensitive to high "
+        "counts. R27 measured it: with resampling it is not worse for ranking than BGC and passes all three "
+        "calibration gates (5.0% of null experiments produce a call, pooled FDR 0.070, 1 swap-null call, the "
+        "best null behaviour of the five arms resampling accepts), so it is a measured alternative.",
       ("positive-site mean","density differences","high-count concentration")),
     Method("cpm","Counts per million (total reads, gene level; z-score input)","existing_workflow","gene-level feature read counts",
       "The treated-vs-control z-score scales gene-level counts to counts per million (ytab.fitness.zscore); same scaling as total reads.",
       "CPM_gj = feature_reads_gj / sum_genes(feature_reads_j) * 1000000",
       "Reproducing the existing fitness method.",
-      "Not interchangeable with site-level counts; do not feed pre-normalized counts into a workflow that normalizes again.",
+        "Not interchangeable with site-level counts; do not feed pre-normalized counts into a workflow that "
+        "normalizes again. It is the bare CLI's default only because it needs no prior normalization run, and it "
+        "reproduces the published analysis -- not because it measured best: on R27 it was the weakest z-score arm "
+        "(precision@k 0.706 and AUC 0.955, against BGC's 0.792 and 0.967). BGC is the recommended input and the "
+        "app's default wherever a normalization run supplies it.",
       ("feature-level library size","control-control behavior","composition"),"src/ytab/fitness/zscore.py"),
     Method("midlc","MidLC common saturation","available","raw insertion-site counts",
       "Thins every library by binomial sampling to the same depth relative to its own complexity: the group's smallest depth-to-MidLC ratio. MidLC is the depth at which a library is expected to show half of its occupied sites. Downsampling only; counts stay whole numbers.",

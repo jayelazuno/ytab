@@ -27,6 +27,12 @@ def main():
     p.add_argument("--normalization", help="Method in that run, e.g. betageom or ttr")
     p.add_argument("--gff", type=Path, help="GFF of the reference (with --normalized)")
     p.add_argument("--pseudocount", type=float, default=.5); p.add_argument("--z-quantile", type=float, default=.99)
+    # A gene is called on |z| against the control-control quantile; it becomes a hit when its effect also
+    # clears this, and only hits are ranked. 1.0 is two-fold (Gale et al. 2020); 0 makes every call a hit.
+    p.add_argument("--hit-min-log2fc", type=float, default=zscore.Settings().hit_min_log2FC, dest="hit_min_log2FC")
+    p.add_argument("--hit-min-abundance", type=float, default=zscore.Settings().hit_min_abundance, dest="hit_min_abundance")
+    p.add_argument("--hit-order", choices=("significance", "effect"), default="significance",
+                   help="rank hits by significance then effect (default), or lead with |log2FC|")
     p.add_argument("--combine", choices=["replicates", "pairs"], default="replicates",
                    help="replicates: average each condition's replicates, one z per gene (default); pairs: per-pair calls")
     p.add_argument("--recenter", choices=["none", "trimmed-sum"], default="none", help="Scalar recentering of the treated values")
@@ -35,7 +41,7 @@ def main():
     p.add_argument("--noise-controls", choices=["first-two", "all"], default="first-two",
                    help="Controls the noise curve is fitted on: the first two of each background (default, Gale et al.) or every pair of them")
     a = p.parse_args()
-    settings = zscore.Settings(pseudocount=a.pseudocount, z_quantile=a.z_quantile, combine=a.combine, recenter=a.recenter, noise=a.noise, noise_controls=a.noise_controls)
+    settings = zscore.Settings(hit_order=a.hit_order, hit_min_log2FC=a.hit_min_log2FC, hit_min_abundance=a.hit_min_abundance, pseudocount=a.pseudocount, z_quantile=a.z_quantile, combine=a.combine, recenter=a.recenter, noise=a.noise, noise_controls=a.noise_controls)
     comparisons = [x for x in (a.comparisons or "").split(",") if x] or None
     try:
         normalized = None

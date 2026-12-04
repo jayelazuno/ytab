@@ -30,7 +30,10 @@ def main():
     parser.add_argument("--recenter",choices=["none","median-gene","trimmed-sum"],default=defaults.recenter,
         help="Rescale the treatment once so typical genes have no change (guards against normalization shifts under widespread effects)")
     parser.add_argument("--winsorize",action="store_true",help="Label-invariant winsorization: the largest site x sample value of each gene is replaced by the second largest")
-    for name in ("pseudocount","fdr","nterm","cterm","recenter_trim","asymmetry_warning"):
+    # hit_min_log2FC decides which called genes become hits and are ranked; hit_min_abundance is off at 0.
+    parser.add_argument("--hit-order", choices=("significance", "effect"), default="significance",
+                   help="rank hits by significance then effect (default), or lead with |log2FC|")
+    for name in ("pseudocount","fdr","nterm","cterm","recenter_trim","asymmetry_warning","hit_min_log2FC","hit_min_abundance"):
         parser.add_argument("--"+name.replace("_","-"),type=float,default=getattr(defaults,name))
     parser.add_argument("--stratify-libraries",action="store_true",help="Several independent libraries (e.g. paired pools): permute labels only within each library_id")
     parser.add_argument("--include-stop",action="store_true")

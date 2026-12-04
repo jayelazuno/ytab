@@ -23,9 +23,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for m in ("zscore", "resampling", "gumbel"):p.add_argument(f"--{m}", type=Path)
     p.add_argument("--published", type=Path); p.add_argument("--output", required=True, type=Path)
+    # Genes are called on significance alone; a called gene becomes a hit when its effect also clears this
+    # gate, and the comparison is on hits. 0 makes every call a hit, as before.
+    p.add_argument("--min-abs-log2fc", type=float, default=0.0, dest="min_abs_log2fc",
+                   help=f"|log2FC| a call needs to be a hit ({agreement.MIN_ABS_LOG2FC} is two-fold, the published "
+                        "rule); 0 makes every call a hit (default: 0)")
     a = p.parse_args()
     inputs = {m: getattr(a, m) for m in ("zscore", "resampling", "gumbel") if getattr(a, m)}
-    print(json.dumps(agreement.run(inputs, a.output, a.published), indent=1))
+    print(json.dumps(agreement.run(inputs, a.output, a.published, min_abs_log2FC=a.min_abs_log2fc), indent=1))
 
 
 if __name__ == "__main__":main()

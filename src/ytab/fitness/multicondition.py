@@ -57,6 +57,8 @@ class Settings:
     pseudocount: float = 1.
     fdr: float = .05
     seed: int = 2026
+    hit_min_log2FC: float = 1.          # a called gene becomes a hit at this |log2FC| (2-fold, Gale et al. 2020)
+    hit_min_abundance: float = 0.       # and at this pooled mean; off at 0
     recenter: str = "iterative-median"  # none | iterative-median (v2) | trimmed-sum (v1)
     recenter_trim: float = .2
     nterm: float = 0.                   # gene site selection (ytab gene_sites conventions)
@@ -270,6 +272,10 @@ def all_pairs(values, conditions, genes, gene_indices, positions, libraries=None
     for row in rows:
         row["call_all_pairs"] = ("not tested" if not row.get("in_family") else "not significant" if row["q_all_pairs"] > fdr else
                                  "depleted" if row["delta_mean"] < 0 else "enriched" if row["delta_mean"] > 0 else "not significant")
+    # One absolute ranking over the whole family. Every pair is tested in a single FDR family, so a hit
+    # in one pair is comparable with a hit in another and they are ranked together, by family
+    # significance then effect. Shares resampling.rank_hits so a rank means the same thing in both tests.
+    resampling.rank_hits(rows, settings or resampling.Settings(), call_key="call_all_pairs", significance_key="q_all_pairs")
     return rows, diagnostics
 
 
@@ -331,9 +337,11 @@ def run(normalized, gff, reference, output, samples, settings=None, normalizatio
     if "all-pairs" in tests:
         method = {"iterative-median":"iterative-median", "trimmed-sum":"v3", "none":"none"}[settings.recenter]
         pair_settings = resampling.Settings(recenter="trimmed-sum" if method == "v3" else "none", fdr=settings.fdr, min_sites=settings.min_sites,
-                                            pseudocount=settings.pseudocount, nterm=settings.nterm, cterm=settings.cterm, ignore_stop=settings.ignore_stop)
+                                            pseudocount=settings.pseudocount, nterm=settings.nterm, cterm=settings.cterm, ignore_stop=settings.ignore_stop,
+                                            hit_min_log2FC=settings.hit_min_log2FC, hit_min_abundance=settings.hit_min_abundance)
         rows, pdiag = all_pairs(values, conditions, genes, idx, positions, libraries, pair_settings, settings.fdr, method, ref)
-        lead = ["pair", "control", "treatment", "ORF", "Name", "n_sites", "log2FC", "delta_mean", "p_value", "q_bh", "q_all_pairs", "call", "call_all_pairs"]
+        lead = ["pair", "control", "treatment", "ORF", "Name", "n_sites", "log2FC", "delta_mean", "p_value", "q_bh", "q_all_pairs", "call", "call_all_pairs",
+            "rank_both", "rank_depleted", "rank_enriched", "passes_effect", "passes_abundance"]
         write_table(output/"pairs_genes.tsv", lead+list(dict.fromkeys(k for r in rows for k in r if k not in lead)), rows)
         diagnostics["all_pairs"] = dict(recenter_factors=pdiag.get("recenter_factors")) | {
             pair:(d if isinstance(d, str) else dict(calls=d["calls"], family_size=d["family_size"], treatment_rescale=d["treatment_rescale"],

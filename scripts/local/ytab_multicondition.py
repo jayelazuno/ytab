@@ -50,7 +50,8 @@ def main():
                         help="Per-condition rescaling to the reference (iterative-median is the validated default)")
     for name in ("min_sites", "seed"):
         parser.add_argument("--"+name.replace("_", "-"), type=int, default=getattr(defaults, name))
-    for name in ("fdr", "pseudocount", "nterm", "cterm", "asymmetry_warning"):
+    # hit_min_log2FC gates which called genes become hits and are ranked; hit_min_abundance is off at 0.
+    for name in ("fdr", "pseudocount", "nterm", "cterm", "asymmetry_warning", "hit_min_log2FC", "hit_min_abundance"):
         parser.add_argument("--"+name.replace("_", "-"), type=float, default=getattr(defaults, name))
     parser.add_argument("--include-stop", action="store_true")
     args = parser.parse_args()

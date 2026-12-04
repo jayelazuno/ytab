@@ -38,7 +38,16 @@ fitness_run_ui <- function() ytab_two_column_layout(
                  choices = list("Preview analysis" = "preview", "Run analysis" = "run"),
                  selected = "preview", inline = TRUE),
     tags$details(class = "ytab-more-options", tags$summary("Advanced settings"),
-                 textInput("fitness_analysis_id", "Analysis ID", "treated_vs_parent_raw_cpm")),
+                 textInput("fitness_analysis_id", "Analysis ID", "treated_vs_parent_raw_cpm"),
+                 # A gene is called on |z| alone; it becomes a hit when its effect is also large enough,
+                 # and only hits are ranked and labelled. Two-fold is the published requirement.
+                 numericInput("fitness_hit_min_log2fc", "Minimum |log2FC| for a call to be a hit", 1,
+                              min = 0, max = 10, step = .25),
+                 # A large fold change is cheap on few sites, while |z| already divides the effect by the
+                 # noise expected at that abundance, so significance leads unless a user asks otherwise.
+                 selectInput("fitness_hit_order", "Rank hits by",
+                             c("Significance, then effect (recommended)" = "significance",
+                               "Effect size, then significance" = "effect"))),
     uiOutput("fitness_run_summary"),
     uiOutput("fitness_run_action"),
     job_progress_ui("fitness_job"),

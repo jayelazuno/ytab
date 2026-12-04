@@ -6,7 +6,8 @@ Under the null, sample labels are exchangeable within each site, independently a
 the sum of K values drawn without replacement from site i's J+K values, uniformly over the
 C(J+K, K) label subsets. The p-value is either exact (convolution of the per-site subset-sum
 distributions on a grid, with a conservative rounding bound) or Monte Carlo (seeded draws).
-Input is a YTAB scalar normalization (ttr, totreads or nzmean). Options (v3):
+Input is any YTAB normalization this test accepts: the scalar ttr, totreads and nzmean, and the
+non-linear betageom and aBGC (load_design(..., nonlinear=True)); these five are the preregistered arms. Options (v3):
 - alternative: two-sided (default) or one-sided depleted / enriched;
 - recenter: one scalar rescaling of the treatment, estimated from genes with pooled mean >= the median,
   against the shift a scalar normalization picks up when many genes change. "median-gene": the median
@@ -50,6 +51,9 @@ class Settings:
     recenter_trim: float = .2           # trimmed-sum: fraction of genes trimmed from each log-ratio tail
     winsorize: bool = False
     asymmetry_warning: float = 2.        # warn when replicate noise differs more than this between conditions
+    hit_min_log2FC: float = 1.           # top hits: called genes with |log2FC| at least this (2-fold, Gale et al. 2020)
+    hit_min_abundance: float = 0.        # top hits: called genes with a pooled mean of at least this
+    hit_order: str = "significance"      # rank hits by significance then effect (default), or "effect" then significance
 
     def validate(self):
         if (self.alternative not in {"two-sided", "depleted", "enriched"} or self.recenter not in {"none", "median-gene", "trimmed-sum"}
@@ -261,6 +265,7 @@ def analyze(control, treatment, genes, gene_indices, positions, settings=None, c
         row["call"] = ("not tested" if not row["in_family"] else "not significant" if row["q_bh"] > settings.fdr else
                        "depleted" if row["delta_mean"] < 0 and settings.alternative != "enriched" else
                        "enriched" if row["delta_mean"] > 0 and settings.alternative != "depleted" else "not significant")
+    rank_hits(rows, settings)
     diagnostics = dict(inference=settings.inference, opportunities=settings.opportunities, libraries=libraries, alternative=settings.alternative,
                        recenter=settings.recenter, treatment_rescale=rescale, winsorize=settings.winsorize,
                        replicate_noise=noise_asymmetry(control, treatment, settings.asymmetry_warning) if len(strata) == 1 else None,
@@ -270,6 +275,55 @@ def analyze(control, treatment, genes, gene_indices, positions, settings=None, c
         diagnostics["max_discretization_gap"] = float(max(r["p_value"]-r["p_value_rounded_problem"] for r in family))
     return rows, diagnostics
 
+
+
+def rank_hits(rows: list[dict], settings: Settings, call_key: str = "call",
+              significance_key: str = "p_value") -> None:
+    """Add the effect-gated ranked hit layer, in place, the way the z-score already does.
+
+    A call says a gene's change is unlikely under the null; it does not say the change is large. The
+    publication this test is compared against required both, so a hit here is a called gene whose
+    |log2FC| clears hit_min_log2FC and whose pooled mean clears hit_min_abundance. Hits are ranked by
+    significance first and effect second, which is the z-score's order (|z|, then |log2FC|) expressed
+    in this test's statistics, so a rank means the same thing in both.
+
+    Writes passes_abundance, passes_effect, and rank_depleted / rank_enriched / rank_both: 1..n among
+    that direction's hits, and an empty string for every other gene. rank_both is the absolute ranking,
+    over hits of either direction.
+
+    call_key and significance_key name the columns to read, so a test whose calls and significance live
+    under other names can share this one implementation. The multi-condition all-pairs test passes
+    call_all_pairs and q_all_pairs, which ranks its hits once across the whole FDR family rather than
+    once per pair.
+    """
+    def value(row, key):
+        v = row.get(key)
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            return None
+        return v if v == v and v not in (float("inf"), float("-inf")) else None
+
+    for row in rows:
+        mean = value(row, "mean_control"), value(row, "mean_treatment")
+        pooled = None if None in mean else (mean[0]+mean[1])/2
+        lfc = value(row, "log2FC")
+        row["passes_abundance"] = pooled is not None and pooled >= settings.hit_min_abundance
+        row["passes_effect"] = lfc is not None and abs(lfc) >= settings.hit_min_log2FC
+
+    for direction in ("depleted", "enriched", "both"):
+        wanted = ("depleted", "enriched") if direction == "both" else (direction,)
+        hits = [r for r in rows if r.get(call_key) in wanted and r["passes_abundance"] and r["passes_effect"]]
+        # Significance first, then effect, then the identifier so the order is stable across runs. A large
+        # fold change is cheap on few sites, while significance already carries the effect and its
+        # reliability, so significance leads by default; settings.hit_order = "effect" leads with magnitude.
+        sig = lambda r: value(r, significance_key) if value(r, significance_key) is not None else 1.
+        eff = lambda r: -abs(value(r, "log2FC") or 0.)
+        keys = (eff, sig) if settings.hit_order == "effect" else (sig, eff)
+        hits.sort(key=lambda r: (keys[0](r), keys[1](r), str(r.get("ORF", ""))))
+        ranks = {id(r): i+1 for i, r in enumerate(hits)}
+        for row in rows:
+            row[f"rank_{direction}"] = ranks.get(id(row), "")
 
 def run(normalized, gff, reference, output, controls, treatments, settings=None, normalization=None, stratified=False):
     """File-based runner on a YTAB scalar normalization output (ttr default, totreads or nzmean).
@@ -286,7 +340,8 @@ def run(normalized, gff, reference, output, controls, treatments, settings=None,
     rows, diagnostics = analyze(scaled[:, :J], scaled[:, J:], genes, indices, positions, settings,
                                 libraries[:J] if libraries else None, libraries[J:] if libraries else None)
     output.mkdir(parents=True, exist_ok=True)
-    leading = ["ORF", "Name", "Description", "n_sites", "mean_control", "mean_treatment", "log2FC", "delta_mean", "p_value", "q_bh", "call", "status"]
+    leading = ["ORF", "Name", "Description", "n_sites", "mean_control", "mean_treatment", "log2FC", "delta_mean", "p_value", "q_bh", "call", "status",
+               "rank_depleted", "rank_enriched", "rank_both", "passes_effect", "passes_abundance"]
     write_table(output/"genes.tsv", leading+list(dict.fromkeys(k for r in rows for k in r if k not in leading)), rows)
     # Normalized counts at each gene's sites, per library (for site-level plots); before recentering.
     K = scaled.shape[1]-J

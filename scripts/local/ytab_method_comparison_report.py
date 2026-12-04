@@ -36,7 +36,7 @@ NORMS["zscorecmp"] = NORMS["zscore"]
 NORM_LABEL = dict(nonorm="Unnormalized", totreads="Total reads", nzmean="NZ mean", ttr="TTR", midlc="MidLC", quantile="Quantile",
                   zinfnb="ZINB", betageom="BGC", aBGC="aBGC", cpm="CPM (as published)")
 COLOURS = {"zscore": "#0072B2", "zscorecmp": "#56B4E9", "resampling": "#E69F00", "published": "#CC79A7"}
-DEFAULT = {"zscore": "betageom", "zscorecmp": "betageom", "resampling": "betageom"}
+DEFAULT = {"zscore": "aBGC", "zscorecmp": "aBGC", "resampling": "aBGC"}
 MIN_TESTED = 100   # published genes a method must test in a dataset to be shown
 COLLAPSE = .25   # share of tested genes with control reads and no treated reads above which a condition is collapsed (Nickels: 0.42-0.70 vs <= 0.20)
 

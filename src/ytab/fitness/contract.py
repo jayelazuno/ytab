@@ -30,7 +30,11 @@ TABLES = {
         ("feature_id", "contrast", "background", "pool", "parent_sample", "treated_sample", "parent_cpm", "treated_cpm",
          "A_exp", "log2FC", "sd_local", "z", "Zthr", "call", "standard_name", "common_name"),
     "tables/treated_vs_parent.combined.log2fc_z.csv":   # one row per gene and background x treated condition
-        ("feature_id", "background", "treated_condition", "parent_mean", "treated_mean", "A_exp", "log2FC", "z", "Zthr", "call"),
+        # The hit layer is part of this table: rank_* is empty unless the gene is called AND its effect clears
+        # hit_min_log2FC, ranked within each background x treated condition. The comparison and the plots read
+        # this table, so without these a hit cannot be told from a call there.
+        ("feature_id", "background", "treated_condition", "parent_mean", "treated_mean", "A_exp", "log2FC", "z", "Zthr", "call",
+         "passes_abundance", "rank_depleted", "rank_enriched", "rank_both"),
     "tables/gene_values.long.csv":                      # the gene values the z-score used, per library
         ("feature_id", "sample", "condition", "background", "pool", "value"),
     "tables/control_control_z_scores.csv":              # the noise model's control-control z (call threshold)
