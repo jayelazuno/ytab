@@ -13,9 +13,9 @@
   "gumbel": "Control-conditioned Gumbel"
  },
  "inputs": {
-  "zscore": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/treated_vs_parent/treated_vs_parent_BGC_22Oct2026_1048",
-  "resampling": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/treated_vs_control/resampling_BGC",
-  "gumbel": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/treated_vs_control/gumbel_20261104_165910"
+  "zscore": "output/projects/Gale_2020/treated_vs_parent/treated_vs_parent_BGC_22Oct2026_1048",
+  "resampling": "output/projects/Gale_2020/treated_vs_control/resampling_BGC",
+  "gumbel": "output/projects/Gale_2020/treated_vs_control/gumbel_20261104_165910"
  },
  "sources": {},
  "groups": [

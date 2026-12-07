@@ -9,6 +9,8 @@ import itertools
 import json
 from pathlib import Path
 
+from ytab.core.stored_paths import relative_to_root
+
 import numpy as np
 from scipy import sparse
 from scipy.stats import spearmanr
@@ -160,7 +162,7 @@ def evaluate(project_config, catalogue, output, methods, trim=.05, target=100, p
         universe_sites=len(sites), parent_catalogue_sites=len(parent_set), experiment_additional_sites=len(additions),
         project_config=str(Path(project_config).resolve()), project_config_sha256=sha256(project_config),
         sample_sheet_sha256=sha256(sheet), design_sha256=sha256(design_path) if design else None, sample_list=sorted(sample_list) if sample_list else None, normalization_group="project" if together else "library_id",
-        parent_catalogue=str(catalogue), parent_manifest_sha256=sha256(catalogue / "run_manifest.json"),
+        parent_catalogue=relative_to_root(catalogue, Path(cfg["_repo_root"])), parent_manifest_sha256=sha256(catalogue / "run_manifest.json"),
         parent_sites_sha256=sha256(catalogue / "sites.tsv.gz"), implementation_sha256=sha256(__file__), site_filter=site_filter,
         site_policy="Parent empirical catalogue plus experiment-observed additions; zeros mean undetected, not impossible sites",
         scope="Exploratory site-level validation; no fitness calls, no downstream CPM, no independent-induction claim")

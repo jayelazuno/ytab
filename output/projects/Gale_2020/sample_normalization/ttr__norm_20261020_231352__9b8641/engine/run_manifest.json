@@ -10,7 +10,7 @@
     "Gale_2020::SRR11561506"
   ],
   "universe_sites": 536004,
-  "catalogue": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/normalization/norm_20261020_231352/catalogue",
+  "catalogue": "output/projects/Gale_2020/normalization/norm_20261020_231352/catalogue",
   "reference_sha256": "80e6b150de90067c22f3509723598c798e5e42b48c0c2972c6fbd32deaa26c20",
   "source_hashes": {
     "raw_counts.npz": "26411a933468ddcf7d863366969f95e9bf5831349fecf8b4320e9475add46c88",

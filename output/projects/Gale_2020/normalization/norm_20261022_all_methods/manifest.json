@@ -17,8 +17,8 @@
   "samples": 4,
   "trim": 0.05,
   "target": 100,
-  "normalized": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/normalization/norm_20261022_all_methods/experiment/methods",
-  "catalogue": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/normalization/norm_20261022_all_methods/catalogue",
+  "normalized": "output/projects/Gale_2020/normalization/norm_20261022_all_methods/experiment/methods",
+  "catalogue": "output/projects/Gale_2020/normalization/norm_20261022_all_methods/catalogue",
   "method_summary": {
     "nonorm": {
       "control_control": {

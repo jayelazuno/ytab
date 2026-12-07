@@ -17,6 +17,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from ytab.core.stored_paths import stored_path
+
 from .mapfastq_runner import load_project_for_mapping
 from .progress_tracker import ProgressTracker, make_job_id
 
@@ -348,8 +350,11 @@ def build_fitness_cache_context(config, analysis_id, comparisons, resolved_input
     return payload
 
 
-def fitness_cache_reusable(manifest, context, force=False):
-    table = Path(manifest.get("stable_result_table", ""))
+def fitness_cache_reusable(manifest, context, force=False, base=None):
+    # The table is recorded absolute by whichever machine ran the analysis, so a manifest read on a
+    # server or in another checkout names a file that is not there and the cache looks unusable. `base`
+    # is where this run's table would be; without one the stored value is used as before.
+    table = stored_path(manifest.get("stable_result_table", ""), base)
     if force or manifest.get("status") not in {"success", "cached"} or manifest.get("cache_signature") != context.get("cache_signature") or not table.is_file(): return False
     try: columns = set(_table_columns(table))
     except (OSError, ValueError, csv.Error): return False
@@ -589,7 +594,7 @@ def run_treated_vs_parent_project(project_config: Path, analysis_id="treated_vs_
     selected_ids=[row["comparison_id"] for row in selected];tracker=ProgressTracker.create(progress_file,job_id,str(config.get("project_id")),"Fitness Analysis",[aid],command=command);tracker.state.update(dry_run=dry_run,execution_mode="preview" if dry_run else "run",analysis_id=aid,comparison_count=len(selected),selected_comparisons=selected_ids,selected_comparison_count=len(selected),comparison_set_label="All valid comparisons" if len(selected)==len(get_included_comparisons(rows)) else"Selected subset",classifier_annotation=bool(annotation),force=force,keep_going=keep_going);tracker.start("Validating design");tracker.start_item(aid,1,"validating design")
     if not force and paths["manifest"].is_file() and paths["stable"].is_file():
         old=json.loads(paths["manifest"].read_text(encoding="utf-8"))
-        if fitness_cache_reusable(old,cache_key,force):
+        if fitness_cache_reusable(old,cache_key,force,paths["stable"].parent):
             tracker.finish_item(aid,"skipped",[str(paths["stable"])],"Cached result reused");tracker.finalize("success","Cached result reused")
             return {**old, "status":"cached", "cached_from":str(paths["manifest"]), "command_run":command, "resolved_inputs":resolved,
                     "script_inspection":inspection, "manifest_file":str(paths["manifest"]),"progress_file":str(progress_file)}

@@ -68,7 +68,7 @@
     }
   },
   "recommendation": null,
-  "adopted_from": "/Users/joshuaayelazuno/Desktop/ytab/output/essentiality/multicondition/Gale_2020_Cg1_v2_plots/run_inputs",
+  "adopted_from": "output/essentiality/multicondition/Gale_2020_Cg1_v2_plots/run_inputs",
   "plots": {
     "status": "success",
     "message": null,

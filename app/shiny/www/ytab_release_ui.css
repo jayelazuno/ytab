@@ -295,6 +295,10 @@ a.ytab-workspace-brand:hover b {
   border-radius: 12px;
   padding: 0.85rem;
   background: #f8fafc;
+  /* A caption can be a failure message holding a long unbroken path. Without these the card is pushed
+     wider than the grid cell it sits in and spills past the panel. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ytab-metric-label,
@@ -302,12 +306,20 @@ a.ytab-workspace-brand:hover b {
   display: block;
   color: #64748b;
   font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+/* A failure message is prose, not a metric: let it wrap over a few lines and keep it readable. */
+.ytab-metric-caption {
+  line-height: 1.35;
+  margin-top: 0.15rem;
 }
 
 .ytab-metric-value {
   display: block;
   font-size: 1.45rem;
   color: #0f172a;
+  overflow-wrap: anywhere;
 }
 
 .ytab-empty-state {

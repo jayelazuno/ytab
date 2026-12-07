@@ -6,17 +6,17 @@
   "analysis_id": "treated_vs_parent_raw_cpm",
   "threads": 4,
   "status": "success",
-  "plan_file": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/orchestrator/pipeline_plan.json",
-  "log_file": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/logs/orchestrator/pipeline_run.20261015T192738Z.log",
+  "plan_file": "output/projects/Gale_2020/manifests/orchestrator/pipeline_plan.json",
+  "log_file": "output/projects/Gale_2020/logs/orchestrator/pipeline_run.20261015T192738Z.log",
   "results": [
     {
       "stage": "summary",
       "status": "success",
       "command": [
         "/Users/joshuaayelazuno/miniforge3/envs/ytab-local/bin/python",
-        "/Users/joshuaayelazuno/Desktop/ytab/scripts/local/ytab_run_summary_table.py",
+        "scripts/local/ytab_run_summary_table.py",
         "--project-config",
-        "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
+        "output/projects/Gale_2020/config/project.yaml",
         "--threads",
         "4"
       ],
@@ -28,9 +28,9 @@
       "status": "success",
       "command": [
         "/Users/joshuaayelazuno/miniforge3/envs/ytab-local/bin/python",
-        "/Users/joshuaayelazuno/Desktop/ytab/scripts/local/ytab_run_library_diagnostics.py",
+        "scripts/local/ytab_run_library_diagnostics.py",
         "--project-config",
-        "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
+        "output/projects/Gale_2020/config/project.yaml",
         "--threads",
         "4"
       ],

@@ -9,6 +9,8 @@ from importlib.metadata import version
 import json
 from pathlib import Path
 
+from ytab.core.stored_paths import relative_to_root
+
 import numpy as np
 from scipy import sparse
 
@@ -37,6 +39,8 @@ class Method:
     diagnostics: tuple
     source: str = TRANSIT_SOURCE
 
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 METHODS = {m.id:m for m in (
     Method("nonorm","Unnormalized baseline","available","raw insertion-site counts",
@@ -220,7 +224,7 @@ def run_choices(catalogue, output, methods, group_by, observations=None, trim=.0
     write_table(output/"method_comparison.tsv",list(dict.fromkeys(k for row in all_rows for k in row)),all_rows)
     write_table(output/"observations.tsv",list(metadata[0]),metadata)
     manifest=dict(status="success",methods=methods,group_by=group_by,observations=selected,
-      universe_sites=raw.shape[0],catalogue=str(catalogue),reference_sha256=source_manifest["reference_sha256"],
+      universe_sites=raw.shape[0],catalogue=relative_to_root(catalogue,REPO_ROOT),reference_sha256=source_manifest["reference_sha256"],
       source_hashes={name:sha256(catalogue/name) for name in ("raw_counts.npz","observations.tsv","sites.tsv.gz","run_manifest.json")},
       implementation_sha256=sha256(__file__),ttr_implementation_sha256=sha256(Path(__file__).with_name("ttr.py")),
       quantile_implementation_sha256=sha256(Path(__file__).with_name("quantile.py")) if "quantile" in methods else None,

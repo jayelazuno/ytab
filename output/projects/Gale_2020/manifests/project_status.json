@@ -1,7 +1,7 @@
 {
   "project_id": "Gale_2020",
   "species": "glabrata",
-  "project_config": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
+  "project_config": "output/projects/Gale_2020/config/project.yaml",
   "generated_at": "2026-11-10T00:46:37.532019+00:00",
   "stages": [
     {
@@ -14,8 +14,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
+      "primary_output": "output/projects/Gale_2020/config/project.yaml",
+      "manifest": "output/projects/Gale_2020/config/project.yaml",
       "last_updated": "",
       "message": ""
     },
@@ -29,8 +29,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/resources/species/glabrata/reference_genome/GCA_014217725.1_ASM1421772v1_genomic.fna",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/reference_resolved.json",
+      "primary_output": "resources/species/glabrata/reference_genome/GCA_014217725.1_ASM1421772v1_genomic.fna",
+      "manifest": "output/projects/Gale_2020/config/reference_resolved.json",
       "last_updated": "2026-10-15T19:12:26.578631+00:00",
       "message": ""
     },
@@ -44,8 +44,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/mapfastq",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/mapfastq/mapfastq_status.csv",
+      "primary_output": "output/projects/Gale_2020/mapfastq",
+      "manifest": "output/projects/Gale_2020/manifests/mapfastq/mapfastq_status.csv",
       "last_updated": "2026-10-15T19:12:27.494444+00:00",
       "message": ""
     },
@@ -59,8 +59,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/create_hit_file",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/create_hit_file/create_hit_file_status.csv",
+      "primary_output": "output/projects/Gale_2020/create_hit_file",
+      "manifest": "output/projects/Gale_2020/manifests/create_hit_file/create_hit_file_status.csv",
       "last_updated": "2026-10-15T19:12:27.491746+00:00",
       "message": ""
     },
@@ -74,8 +74,8 @@
       "failed": 0,
       "skipped": 7,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/summary",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/summary/summary_status.csv",
+      "primary_output": "output/projects/Gale_2020/summary",
+      "manifest": "output/projects/Gale_2020/manifests/summary/summary_status.csv",
       "last_updated": "2026-10-21T15:20:20.209810+00:00",
       "message": ""
     },
@@ -89,8 +89,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/library_diagnostics",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/library_diagnostics/library_diagnostics_status.csv",
+      "primary_output": "output/projects/Gale_2020/library_diagnostics",
+      "manifest": "output/projects/Gale_2020/manifests/library_diagnostics/library_diagnostics_status.csv",
       "last_updated": "2026-10-22T00:33:44.333215+00:00",
       "message": ""
     },
@@ -104,8 +104,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/mapfastq",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/mapfastq",
+      "primary_output": "output/projects/Gale_2020/mapfastq",
+      "manifest": "output/projects/Gale_2020/mapfastq",
       "last_updated": "",
       "message": "0 of 7 libraries counted."
     },
@@ -119,8 +119,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/sample_normalization",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/sample_normalization/sample_normalization_status.csv",
+      "primary_output": "output/projects/Gale_2020/sample_normalization",
+      "manifest": "output/projects/Gale_2020/manifests/sample_normalization/sample_normalization_status.csv",
       "last_updated": "2026-10-22T00:40:17.145378+00:00",
       "message": "Available targets: T013p239, T409600"
     },
@@ -134,8 +134,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/summary_normalized",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/summary_normalized/summary_normalized_status.csv",
+      "primary_output": "output/projects/Gale_2020/summary_normalized",
+      "manifest": "output/projects/Gale_2020/manifests/summary_normalized/summary_normalized_status.csv",
       "last_updated": "2026-10-22T00:41:06.391701+00:00",
       "message": "Available targets: T013p239, T409600"
     },
@@ -149,8 +149,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/combined_hits",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/combined_hits/combined_hits_status.csv",
+      "primary_output": "output/projects/Gale_2020/combined_hits",
+      "manifest": "output/projects/Gale_2020/manifests/combined_hits/combined_hits_status.csv",
       "last_updated": "2026-10-23T03:28:34.018028+00:00",
       "message": "Available targets: T013p239, T409600, betageom__norm_20261020_231352__9b8641, betageom__norm_20261022_all_methods__9b8641, midlc__norm_20261020_231352__9b8641, ttr__norm_20261020_231352__9b8641"
     },
@@ -164,8 +164,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/summary_combined",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/summary_combined/summary_combined_status.csv",
+      "primary_output": "output/projects/Gale_2020/summary_combined",
+      "manifest": "output/projects/Gale_2020/manifests/summary_combined/summary_combined_status.csv",
       "last_updated": "2026-10-23T03:28:49.048384+00:00",
       "message": "Available targets: T013p239, T409600, betageom__norm_20261020_231352__9b8641, betageom__norm_20261022_all_methods__9b8641, midlc__norm_20261020_231352__9b8641, ttr__norm_20261020_231352__9b8641"
     },
@@ -179,8 +179,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/classifier",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/classifier/classifier_status.csv",
+      "primary_output": "output/projects/Gale_2020/classifier",
+      "manifest": "output/projects/Gale_2020/manifests/classifier/classifier_status.csv",
       "last_updated": "2026-10-22T00:45:54.014884+00:00",
       "message": "Available targets: T013p239, T409600, betageom__norm_20261020_231352__9b8641, midlc__norm_20261020_231352__9b8641, ttr__norm_20261020_231352__9b8641"
     },
@@ -194,8 +194,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/comparison_design.csv",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/comparison_design_issues.csv",
+      "primary_output": "output/projects/Gale_2020/config/comparison_design.csv",
+      "manifest": "output/projects/Gale_2020/config/comparison_design_issues.csv",
       "last_updated": "",
       "message": ""
     },
@@ -209,8 +209,8 @@
       "failed": 0,
       "skipped": 0,
       "blocked_reason": "",
-      "primary_output": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/treated_vs_parent",
-      "manifest": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/treated_vs_parent/treated_vs_parent_status.csv",
+      "primary_output": "output/projects/Gale_2020/treated_vs_parent",
+      "manifest": "output/projects/Gale_2020/manifests/treated_vs_parent/treated_vs_parent_status.csv",
       "last_updated": "2026-10-28T06:59:50.761733+00:00",
       "message": "Available analysis IDs: Cg1_FLU_vs_no_drug_raw_cpm, regression_check_zscore, treated_vs_parent_BGC_20Oct2026_2315, treated_vs_parent_BGC_22Oct2026_1048, treated_vs_parent_TTR_22Oct2026_1048"
     }

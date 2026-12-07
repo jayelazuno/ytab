@@ -21,6 +21,18 @@ DEFAULT_NORMALIZATION = "ttr"
 NONLINEAR_NORMALIZATIONS = ("betageom", "aBGC")   # resampling only: count-reshaping, no scalar factor
 
 
+from ytab.core.stored_paths import stored_path
+
+def catalogue_path(manifest: dict, root: Path) -> Path:
+    """The catalogue a normalization recorded, re-anchored when the run is read on another machine.
+
+    It is written absolute at normalization time, so a run copied or cloned elsewhere names a directory
+    that is not there; the catalogue always lives inside the same normalization tree, so its trailing
+    part is re-anchored under this run. run_manifest.json identifies a real catalogue.
+    """
+    return stored_path(manifest.get("catalogue", ""), root, marker="run_manifest.json")
+
+
 def load_normalization(normalized, normalization=None, nonlinear=False):
     """Locate one scalar method inside a YTAB `normalize` output (run directory or its method folder).
 
@@ -68,7 +80,7 @@ def load_design(normalized, normalization, reference, output, controls, treatmen
     TRANSIT's resampling. Differences in library composition then add to the noise, so the test is for library-level designs.
     """
     norm = load_normalization(normalized, normalization, nonlinear)
-    catalogue = Path(norm["manifest"].get("catalogue", "")).resolve()
+    catalogue = catalogue_path(norm["manifest"], norm["root"])
     reference, output = Path(reference).resolve(), Path(output).resolve()
     if any(output == x or x in output.parents or output in x.parents for x in (catalogue, norm["root"])) or (output.exists() and any(output.iterdir())):
         raise ValueError("Choose a new output directory, separate from the normalization and its catalogue")

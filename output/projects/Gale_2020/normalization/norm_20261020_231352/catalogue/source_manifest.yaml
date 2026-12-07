@@ -1,7 +1,7 @@
 version: 1
 description: Parent catalogue for Gale_2020 (app Normalization tab)
 sources:
-- project_config: /Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml
+- project_config: output/projects/Gale_2020/config/project.yaml
   dataset: Gale_2020
   observations:
   - sample: SRR11561504

@@ -6,17 +6,17 @@
   "analysis_id": "treated_vs_parent_raw_cpm",
   "threads": 4,
   "status": "success",
-  "plan_file": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/manifests/orchestrator/pipeline_plan.json",
-  "log_file": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/logs/orchestrator/pipeline_run.20261022T003756Z.log",
+  "plan_file": "output/projects/Gale_2020/manifests/orchestrator/pipeline_plan.json",
+  "log_file": "output/projects/Gale_2020/logs/orchestrator/pipeline_run.20261022T003756Z.log",
   "results": [
     {
       "stage": "sample_normalization",
       "status": "skipped",
       "command": [
         "/Users/joshuaayelazuno/miniforge3/envs/ytab-local/bin/python",
-        "/Users/joshuaayelazuno/Desktop/ytab/scripts/local/ytab_run_sample_normalization.py",
+        "scripts/local/ytab_run_sample_normalization.py",
         "--project-config",
-        "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
+        "output/projects/Gale_2020/config/project.yaml",
         "--threads",
         "4",
         "--targets",
@@ -32,9 +32,9 @@
       "status": "skipped",
       "command": [
         "/Users/joshuaayelazuno/miniforge3/envs/ytab-local/bin/python",
-        "/Users/joshuaayelazuno/Desktop/ytab/scripts/local/ytab_run_summary_normalized.py",
+        "scripts/local/ytab_run_summary_normalized.py",
         "--project-config",
-        "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
+        "output/projects/Gale_2020/config/project.yaml",
         "--threads",
         "4",
         "--targets",
@@ -50,9 +50,9 @@
       "status": "skipped",
       "command": [
         "/Users/joshuaayelazuno/miniforge3/envs/ytab-local/bin/python",
-        "/Users/joshuaayelazuno/Desktop/ytab/scripts/local/ytab_run_combine_hits.py",
+        "scripts/local/ytab_run_combine_hits.py",
         "--project-config",
-        "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
+        "output/projects/Gale_2020/config/project.yaml",
         "--target",
         "recommended"
       ],
@@ -64,9 +64,9 @@
       "status": "skipped",
       "command": [
         "/Users/joshuaayelazuno/miniforge3/envs/ytab-local/bin/python",
-        "/Users/joshuaayelazuno/Desktop/ytab/scripts/local/ytab_run_summary_combined.py",
+        "scripts/local/ytab_run_summary_combined.py",
         "--project-config",
-        "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
+        "output/projects/Gale_2020/config/project.yaml",
         "--threads",
         "4",
         "--target",
@@ -80,9 +80,9 @@
       "status": "skipped",
       "command": [
         "/Users/joshuaayelazuno/miniforge3/envs/ytab-local/bin/python",
-        "/Users/joshuaayelazuno/Desktop/ytab/scripts/local/ytab_run_classifier.py",
+        "scripts/local/ytab_run_classifier.py",
         "--project-config",
-        "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
+        "output/projects/Gale_2020/config/project.yaml",
         "--target",
         "recommended"
       ],

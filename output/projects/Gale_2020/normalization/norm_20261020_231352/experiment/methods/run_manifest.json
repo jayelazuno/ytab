@@ -13,7 +13,7 @@
     "Gale_2020::SRR11561505"
   ],
   "universe_sites": 544647,
-  "catalogue": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/normalization/norm_20261020_231352/experiment/matrix",
+  "catalogue": "output/projects/Gale_2020/normalization/norm_20261020_231352/experiment/matrix",
   "reference_sha256": "80e6b150de90067c22f3509723598c798e5e42b48c0c2972c6fbd32deaa26c20",
   "source_hashes": {
     "raw_counts.npz": "4c888ea7550403db1d1839fbcb02f04002949dc976a8f05c5de610f3f8b87647",

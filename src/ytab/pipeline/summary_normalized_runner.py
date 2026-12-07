@@ -12,6 +12,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from ytab.core.stored_paths import stored_path
+
 from .normalization_runner import (
     count_hit_sites_and_reads,
     get_normalization_samples,
@@ -367,7 +369,8 @@ def collect_normalization_target_evaluation(
         tag, sample = str(manifest["target_tag"]), str(manifest["sample"])
         site = site_rows.get((tag, sample), {})
         raw_row = raw.get(sample)
-        norm_stats = _read_stats(Path(manifest["output_dir"]) / "stats.csv")
+        # output_dir is recorded absolute, so re-anchor it when the manifest came from elsewhere.
+        norm_stats = _read_stats(stored_path(manifest["output_dir"], Path(manifest_path).parent) / "stats.csv")
         raw_percent = _as_number(raw_row.get("percent_features_hit")) if raw_row else None
         norm_percent = _as_number(norm_stats.get("percent_features_hit")) if norm_stats else None
         feature_retention = norm_percent / raw_percent if raw_percent and norm_percent is not None else None

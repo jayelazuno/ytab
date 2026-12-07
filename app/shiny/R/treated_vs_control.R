@@ -540,7 +540,9 @@ tvc_server <- function(input, output, session, repo_root, active, active_project
         if (!isTRUE(m$current)) ytab_warning_banner("Earlier pipeline version", "This result was made before the current output contract; rerun it for every plot.")))
     }
     cards <- unlist(lapply(names(m$groups), function(k) { g <- m$groups[[k]]
-      if (!identical(g$status, "success")) return(list(ytab_metric_card(paste(g$background, g$condition, sep = ", "), "failed", g$message %||% "")))
+      # A failure reads as a failure: the danger variant the stylesheet already defines, rather than the
+        # same neutral card a successful group gets.
+        if (!identical(g$status, "success")) return(list(ytab_metric_card(paste(g$background, g$condition, sep = ", "), "failed", g$message %||% "", status = "danger")))
       calls <- g$calls
       value <- if (identical(m$method, "gumbel")) format(calls[["depleted run"]] %||% 0, big.mark = ",") else sprintf("%s ↓ / %s ↑", calls$depleted %||% 0, calls$enriched %||% 0)
       list(ytab_metric_card(paste(g$background, g$condition, sep = ", "), value, if (identical(m$method, "gumbel")) "depleted runs" else "depleted / enriched")) }), recursive = FALSE)

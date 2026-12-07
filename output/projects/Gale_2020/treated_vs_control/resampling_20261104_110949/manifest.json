@@ -6,7 +6,7 @@
   "method_label": "Resampling",
   "project": "Gale_2020",
   "normalization": "betageom",
-  "normalization_run": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/normalization/norm_20261022_all_methods",
+  "normalization_run": "output/projects/Gale_2020/normalization/norm_20261022_all_methods",
   "fdr": 0.05,
   "groups": {
     "BG14__treated": {

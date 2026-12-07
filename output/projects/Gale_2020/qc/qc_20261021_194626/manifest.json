@@ -1,7 +1,7 @@
 {
   "status": "success",
   "project": "Gale_2020",
-  "project_config": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/config/project.yaml",
+  "project_config": "output/projects/Gale_2020/config/project.yaml",
   "libraries": 7,
   "libraries_without_hits": [],
   "catalogue_sites": 544647,

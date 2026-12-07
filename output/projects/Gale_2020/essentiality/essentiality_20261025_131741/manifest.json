@@ -15,14 +15,14 @@
     "SRR11561507",
     "SRR11561506"
   ],
-  "hmm_run": "/Users/joshuaayelazuno/Desktop/ytab/output/essentiality/default_update/hmm/glabrata_gale/joint",
+  "hmm_run": "output/essentiality/default_update/hmm/glabrata_gale/joint",
   "hmm_reused": true,
   "models": [
     "hmm",
     "hybrid"
   ],
   "hybrid": true,
-  "features": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/summary_combined/betageom__norm_20261022_all_methods__9b8641/combined_feature_table.betageom__norm_20261022_all_methods__9b8641.txt",
+  "features": "output/projects/Gale_2020/summary_combined/betageom__norm_20261022_all_methods__9b8641/combined_feature_table.betageom__norm_20261022_all_methods__9b8641.txt",
   "rf": null,
   "labels": "resources/species/glabrata/essentiality_labels/labels.tsv",
   "hybrid_normalization": {

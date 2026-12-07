@@ -10,11 +10,11 @@
   "rounding": "thinned counts kept as whole numbers; strands share a site's count by largest remainder; thinned-out sites dropped",
   "command": [
     "/Users/joshuaayelazuno/miniforge3/envs/ytab-local/bin/python",
-    "/Users/joshuaayelazuno/Desktop/ytab/scripts/local/ytab_normalize.py",
+    "scripts/local/ytab_normalize.py",
     "--catalogue",
     "output/projects/Gale_2020/normalization/norm_20261020_231352/catalogue",
     "--output",
-    "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/sample_normalization/midlc__norm_20261020_231352__9b8641/engine",
+    "output/projects/Gale_2020/sample_normalization/midlc__norm_20261020_231352__9b8641/engine",
     "--method",
     "midlc",
     "--group-by",

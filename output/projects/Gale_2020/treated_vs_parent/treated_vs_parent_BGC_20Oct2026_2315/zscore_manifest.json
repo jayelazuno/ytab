@@ -22,7 +22,7 @@
   "project_id": "Gale_2020",
   "analysis_id": "treated_vs_parent_BGC_20Oct2026_2315",
   "normalization": "betageom",
-  "normalization_run": "/Users/joshuaayelazuno/Desktop/ytab/output/projects/Gale_2020/normalization/norm_20261020_231352",
+  "normalization_run": "output/projects/Gale_2020/normalization/norm_20261020_231352",
   "value_unit": "BGC reads per million",
   "value_scale": 0.06303034495692013,
   "n_features": 5234,

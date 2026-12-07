@@ -20,6 +20,7 @@ import pysam
 from Bio import SeqIO
 from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
+from ytab.core.stored_paths import stored_path
 from ytab.domain_explorer.domain_insertion_explorer import load_project_gene_context, REPO_ROOT, _parse_attributes
 from ytab.pipeline.mapfastq_runner import _index_complete
 
@@ -151,7 +152,9 @@ def cached_result(output,fingerprint):
             data=json.loads(file.read_text())
             if not isinstance(data,dict):continue
             if data.get("request_fingerprint")!=fingerprint or data.get("status")!="success":continue
-            if Path(data["output_dir"]).resolve()!=file.parent.resolve():continue
+            # output_dir is recorded absolute, so on another machine it never equals file.parent and a
+            # usable earlier run is silently skipped. Compare where the record actually sits instead.
+            if stored_path(data.get("output_dir",""),file.parent).resolve()!=file.parent.resolve():continue
             if not all((file.parent/name).is_file() for name in ("mutant_identifications.csv","genomic_flanks.fasta")):continue
             return dict(data,reused=True)
         except (OSError,ValueError,KeyError,TypeError):continue
